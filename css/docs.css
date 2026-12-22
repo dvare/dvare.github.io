@@ -95,9 +95,4 @@ footer { font-size:14px }
   pre { padding:48px 14px 14px; font-size:14px }
   pre button { top:9px }
 }
-.archive { width:min(92%,900px); margin:auto }
-.archive details { padding:16px 0; border-bottom:1px solid var(--line) }
-.archive pre { margin-top:12px; padding:18px }
-@media(max-width:620px) { .archive { padding-top:32px } }
 details[open] summary { margin-bottom:12px }
-header .bar > a:not(.logo) { font-size:14px }

@@ -22,8 +22,10 @@
 <a href="#overview">Overview</a>
 <a href="#dependency">Installation</a>
 <a href="#configuration">First rule</a>
+<a href="#class-mapping">Class mapping</a>
 <a href="#data-types">Data types</a>
 <a href="#dvare-example">Use cases</a>
+<a href="#function-invocation">Custom functions</a>
 <h3>Reference</h3>
 <a href="#type-operations">All operations</a>
 <a href="#comparison-operations">Comparison</a>
@@ -37,11 +39,10 @@
 <a href="#matching">Matching</a>
 <a href="#pairs-and-triples">Pairs and triples</a>
 
-<h3>Resources</h3>
-<a href="examples/Order.java">Java sample</a>
-<a href="dvare-framework/index.html">Javadoc · 2.2 snapshot</a>
-<a href="rules.html">Legacy Rules</a>
-<a href="rest-rules.html">Legacy REST API</a>
+<h3>Java samples</h3>
+<a href="examples/FirstRule.java">FirstRule.java</a>
+<a href="examples/Order.java">Order.java</a>
+<a href="examples/OrderFunctions.java">OrderFunctions.java</a>
 </nav>
 <main>
 <div id="intro">
@@ -66,21 +67,30 @@
 </section>
 <section id="configuration">
 <small>02 / Quickstart</small>
-<h2>Evaluate your first rule</h2>
-<p>Save <a href="examples/Order.java" download>Order.java</a> in <code>src/main/java</code> and run its <code>main</code> method. The first order has three units and its code starts with A, so this rule returns <strong>true</strong>.</p>
-<pre><code>units &gt;= 2 and code -&gt; startsWith('A')</code></pre>
-<p id="ruleEngine">The parser uses <code>ContextsBinding</code> to look up field types. The evaluator reads actual values from <code>InstancesBinding</code>. Use the same context name in both places.</p>
-<pre><code>RuleConfiguration config = new RuleConfiguration();
-ContextsBinding types = new ContextsBinding();
-types.addContext("self", ExpressionParser.translate(Order.class));
-
+<h2>Declare variables with TypeBinding</h2>
+<p>Save <a href="examples/FirstRule.java" download>FirstRule.java</a> in <code>src/main/java</code> and run its <code>main</code> method. This example needs only the framework dependency. The rule accepts orders with at least two units and a code starting with A.</p>
+<h3>1. Define the variable types</h3>
+<p><code>TypeBinding</code> tells the parser which variables the rule can use. Declare <code>units</code> as an integer and <code>code</code> as a string.</p>
+<pre><code>TypeBinding types = new TypeBinding();
+types.addTypes("units", DataType.IntegerType);
+types.addTypes("code", DataType.StringType);</code></pre>
+<h3 id="ruleEngine">2. Parse the rule</h3>
+<p>Add the types to the default context, <code>self</code>. This lets the rule refer to <code>units</code> directly.</p>
+<pre><code>ContextsBinding contexts = new ContextsBinding();
+contexts.addContext("self", types);
+RuleConfiguration config = new RuleConfiguration();
 String rule = "units &gt;= 2 and code -&gt; startsWith('A')";
-Expression expression = config.getParser().fromString(rule, types);
-
+Expression expression = config.getParser().fromString(rule, contexts);</code></pre>
+<h3>3. Supply values and evaluate</h3>
+<p>Use the same names in <code>DataRow</code> and bind the row to <code>self</code>. Three units and code A12 pass both checks. Change the quantity to 1 and the result becomes <code>false</code>.</p>
+<pre><code>DataRow row = new DataRow();
+row.addData("units", 3);
+row.addData("code", "A12");
 InstancesBinding data = new InstancesBinding();
-data.addInstance("self", new Order("A12", 3, 2.5f));
-Object result = config.getEvaluator()
-        .evaluate(new RuleBinding(expression), data);</code></pre>
+data.addInstance("self", row);
+
+Object result = config.getEvaluator().evaluate(new RuleBinding(expression), data);
+System.out.println(result); // true</code></pre>
 <p>In Spring, expose <code>RuleConfiguration</code> as a <code>@Bean</code> and inject it into your service. Create bindings for each input. Only evaluate trusted rules, since expressions can call Java methods and modify fields.</p>
 <details><summary>Spring configuration example</summary>
 <p>Add this method to a Spring configuration class with the <code>org.springframework.context.annotation.Bean</code> import.</p>
@@ -89,8 +99,32 @@ public RuleConfiguration ruleConfiguration() {
     return new RuleConfiguration();
 }</code></pre></details>
 </section>
+<section id="class-mapping">
+<small>03 / Java objects</small>
+<h2>Map a Java class to TypeBinding</h2>
+<p>If your application already has an order class, let <code>ExpressionParser.translate</code> derive its types. Download <a href="examples/Order.java" download>Order.java</a> to run this version independently.</p>
+<pre><code>public class Order {
+    public String code;
+    public Integer units;
+    public Float price;
+
+    public Order(String code, Integer units, Float price) {
+        this.code = code;
+        this.units = units;
+        this.price = price;
+    }
+}</code></pre>
+<p>The three fields map to <code>StringType</code>, <code>IntegerType</code> and <code>FloatType</code>. Replace the manual declarations in step 1 with this line, then parse the same rule in step 2.</p>
+<pre><code>TypeBinding types = ExpressionParser.translate(Order.class);</code></pre>
+<p>In step 3, bind the object itself. The downloadable class includes a constructor for these three fields.</p>
+<pre><code>Order order = new Order("A12", 3, 2.5f);
+InstancesBinding data = new InstancesBinding();
+data.addInstance("self", order);
+Object result = config.getEvaluator().evaluate(new RuleBinding(expression), data);
+System.out.println(result); // true</code></pre>
+</section>
 <section id="data-types">
-<small>03 / Inputs</small><h2>Data types and sample orders</h2>
+<small>04 / Inputs</small><h2>Data types and sample orders</h2>
 <p>Use single quotes for strings, decimal points for floats, <code>true</code> or <code>false</code> for booleans and <code>null</code> for missing values. Lists use square brackets. A chain arrow passes the previous result into the next operation.</p>
 <table><thead><tr><th>Order</th><th>code · String</th><th>units · Integer</th><th>price · Float</th></tr></thead>
 <tbody><tr><td>1</td><td>A12</td><td>3</td><td>2.5</td></tr><tr><td>2</td><td>B34</td><td>1</td><td>4.0</td></tr><tr><td>3</td><td>C56</td><td>3</td><td>1.5</td></tr></tbody></table>
@@ -99,7 +133,7 @@ public RuleConfiguration ruleConfiguration() {
 Order.run("units -&gt; sum()", true);          // 7</code></pre>
 </section>
 <section id="dvare-example">
-<small>04 / Recipes</small><h2>Common use cases</h2>
+<small>05 / Recipes</small><h2>Common use cases</h2>
 <h3>Validate an order</h3><p>Combine a <a href="#between">range check</a> with a <a href="#starts-with">prefix check</a>. The first order passes both.</p>
 <pre><code>units between [1,5] and code -&gt; startsWith('A')</code></pre>
 <h3>Match a code pattern</h3>
@@ -107,7 +141,22 @@ Order.run("units -&gt; sum()", true);          // 7</code></pre>
 <pre><code>code = {A1.*}</code></pre>
 <h3>Summarize a batch</h3><p>Sort the quantities before taking the <a href="#median">median</a>. The sorted sequence is 1, 3, 3 and the middle quantity is 3. The integer <a href="#mean">mean</a> truncates 7 divided by 3 to 2.</p>
 <pre><code>units -&gt; sort() -&gt; median()</code></pre>
-<h3 id="function-invocation">Extend a rule with Java</h3><p>The sample registers <code>Order.plus</code> with two integer parameters and an integer return type. Call it by name to add two units and get 5. Use <a href="#invoke">invoke</a> for an instance method instead.</p>
+</section>
+<section id="function-invocation">
+<small>06 / Optional</small>
+<h2>Register a Java function</h2>
+<p>Use <a href="examples/OrderFunctions.java" download>OrderFunctions.java</a> for the <a href="#function">fun</a> operation. Run this file on its own. The first rule and class mapping examples work without function registration.</p>
+<h3>Define the method</h3>
+<pre><code>public Integer plus(Integer a, Integer b) {
+    return a + b;
+}</code></pre>
+<h3>Register it before parsing</h3>
+<p><code>FunctionBinding</code> takes the method name, the class that defines it and the return type. List parameter types in the same order as the Java arguments.</p>
+<pre><code>RuleConfiguration config = new RuleConfiguration();
+FunctionBinding plus = new FunctionBinding("plus", OrderFunctions.class, IntegerType.class);
+plus.setParameters(Arrays.asList(DataType.IntegerType, DataType.IntegerType));
+config.registerFunction(plus);</code></pre>
+<p>Use this configuration to parse the expression below. The sample supplies <code>units = 3</code> through a <code>DataRow</code>, so adding 2 returns <strong>5</strong>. To call a method directly on a field, see <a href="#invoke">invoke</a>.</p>
 <pre><code>fun (plus, units, 2)</code></pre>
 <details><summary>Register a function by annotation</summary>
 <p>As an alternative to manual registration, put this class in <code>demo.functions</code> and create the configuration with <code>new RuleConfiguration("demo.functions")</code>. Use one registration method per function.</p>
@@ -129,7 +178,7 @@ public class OrderFunctions {
 </div>
 <section id="type-operations">
 <small>Language reference</small><h2>Operation examples</h2>
-<p>Run an expression with <a href="examples/Order.java">Order.java</a>. Results use the <a href="#data-types">sample orders</a>. Each <b>Source build</b> example requires the <a href="https://github.com/dvare/dvare-framework/tree/3ba70706494f6acb959f6a5eacd2e804aa4a5e31">tested source revision</a> for the syntax shown. All other Dvare expressions also work on 3.0.</p>
+<p>Run expressions with <a href="examples/Order.java">Order.java</a>. Only <a href="#function">fun</a> needs the separate <a href="#function-invocation">function example</a>. Results use the <a href="#data-types">sample orders</a>. Each <b>Source build</b> example requires the <a href="https://github.com/dvare/dvare-framework/tree/3ba70706494f6acb959f6a5eacd2e804aa4a5e31">tested source revision</a> for the syntax shown. All other Dvare expressions also work on 3.0.</p>
 <details><summary>How to use the source build</summary><p>Install Git, Maven and JDK 21. Run these commands, then change the dependency version in your application to <code>3.1-SNAPSHOT</code>.</p>
 <pre><code>git clone https://github.com/dvare/dvare-framework.git
 cd dvare-framework
@@ -512,24 +561,8 @@ mvn install</code></pre></details>
 </article>
 <article id="function">
 <h3><a href="#function">fun</a></h3>
-<p>Call the registered Java addition method.</p>
+<p>Use <a href="#function-invocation">OrderFunctions.java</a> to register and call the Java addition method.</p>
 <pre><code>fun (plus, units, 2)</code></pre>
-<details><summary>Register a function by annotation</summary>
-<p>As an alternative to manual registration, put this class in <code>demo.functions</code> and create the configuration with <code>new RuleConfiguration("demo.functions")</code>. Use one registration method per function.</p>
-<pre><code>package demo.functions;
-
-import org.dvare.annotations.FunctionMethod;
-import org.dvare.annotations.FunctionService;
-import org.dvare.expression.datatype.DataType;
-
-@FunctionService
-public class OrderFunctions {
-    @FunctionMethod(returnType = DataType.IntegerType,
-            parameters = {DataType.IntegerType, DataType.IntegerType})
-    public Integer plus(Integer a, Integer b) {
-        return a + b;
-    }
-}</code></pre></details>
 <div class="output">Result <samp>5</samp></div>
 <div class="aliases">Tokens <code>Function · function</code></div>
 </article>
