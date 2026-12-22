@@ -33,7 +33,9 @@ public class CheckExamples {
             if (expected.equals("Current date")) {
                 expected = LocalDate.now().toString();
             }
-            Object result = Order.run(expression, article.contains(">Batch<"));
+            Object result = id.equals("function")
+                    ? OrderFunctions.run(expression)
+                    : Order.run(expression, article.contains(">Batch<"));
             String actual = result instanceof String ? "'" + result + "'" : String.valueOf(result);
             if (!expected.equals(actual)) {
                 throw new AssertionError(id + " expected " + expected + " but got " + actual);
