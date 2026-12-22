@@ -1,660 +1,814 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>dvare -framework docs</title>
-
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <link rel="shortcut icon" href="img/favicon.ico">
-    <link rel="stylesheet" href="css/bootstrap.min.css">
-    <link rel="stylesheet" href="css/solarized_light.css">
-    <link rel="stylesheet" href="css/raneto.css">
-    <link rel="stylesheet" href="css/style.css">
-
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dvare Framework · Java rule language and operation examples</title>
+<meta name="description" content="Run your first Dvare rule in Java and explore tested expressions for comparisons, dates, lists, aggregates and more.">
+<link rel="icon" href="img/favicon.ico">
+<link rel="stylesheet" href="css/docs.css">
+<script src="js/docs.js" defer></script>
 </head>
-<body class="page-what-is-raneto">
+<body>
+<header><div class="bar">
+<a class="logo" href="#overview"><svg viewBox="0 0 32 32" width="32" aria-hidden="true"><path fill="#6545df" d="M16 1 32 10 16 19 0 10Z"/><path fill="#9982fe" d="M0 14 16 23 32 14V20L16 30 0 20Z"/></svg>Dvare <span>Docs</span></a>
+<button id="menu" aria-controls="sidebar" aria-expanded="false">Menu</button>
+<label><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" aria-label="Search operations" placeholder="Search operations…" id="search"><kbd>/</kbd></label>
+<a class="github" href="https://github.com/dvare/dvare-framework">GitHub</a>
+</div></header>
+<div class="layout">
+<nav id="sidebar" aria-label="Documentation">
+<h3>Get started</h3>
+<a href="#overview">Overview</a>
+<a href="#dependency">Installation</a>
+<a href="#configuration">First rule</a>
+<a href="#data-types">Data types</a>
+<a href="#dvare-example">Use cases</a>
+<h3>Reference</h3>
+<a href="#type-operations">All operations</a>
+<a href="#comparison-operations">Comparison</a>
+<a href="#logical-operations">Logic</a>
+<a href="#arithmetic-operations">Arithmetic</a>
+<a href="#text">Text</a>
+<a href="#dates">Dates</a>
+<a href="#decisions">Decisions</a>
+<a href="#lists">Lists</a>
+<a href="#statistics">Statistics</a>
+<a href="#matching">Matching</a>
+<a href="#pairs-and-triples">Pairs and triples</a>
 
-<!-- Header -->
-<header class="header">
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-sm-6">
-                <a href="/" class="logo">Dvare Docs</a>
-            </div>
-
-        </div>
-    </div>
-</header>
-
-<!-- Main -->
-<div class="container-fluid">
-
-    <div class="row">
-        <div class="col-sm-3">
-
-            <ul class="menu">
-
-                <li class="category">
-                    <h5 class="">
-                        Installation
-                    </h5>
-
-                    <ul class="pages">
-
-                        <li class="page">&nbsp;&nbsp;<a href="#dependency">Dependency</a></li>
-                        <li class="page">&nbsp;&nbsp;<a href="#configuration">Configuration</a></li>
-                    </ul>
-
-                </li>
-
-
-                <li class="category">
-                    <h5 class="category-title">
-                        Data Types & Predefined Operations
-                    </h5>
-                    <ul class="pages">
-                        <li class="page">&nbsp;&nbsp;<a href="#data-types">Data Types</a></li>
-                        <li class="page">&nbsp;&nbsp;<a href="#type-operations">Type Operations</a></li>
-                    </ul>
-                </li>
-
-                <li class="category">
-                    <h5 class="category-title">
-                        Operators
-                    </h5>
-                    <ul class="pages">
-
-                        <li class="page">&nbsp;&nbsp;<a href="#arithmetic-operations">Arithmetic Operations</a></li>
-                        <li class="page">&nbsp;&nbsp;<a href="#arithmetic-operations">Logical Operations</a></li>
-                        <li class="page">&nbsp;&nbsp;<a href="#comparison-operations">Relational Operations</a></li>
-                    </ul>
-                </li>
-
-
-                <li class="category">
-                    <h5 class="">
-                        <a href="#function-invocation">Function Invocation</a>
-                    </h5>
-                </li>
-
-                <li class="category">
-                    <h5 class="">
-                        <a href="#dvare-example">Example</a>
-                    </h5>
-                </li>
-                <li class="category">
-                    <h5 style="">
-                        <a href="dvare-framework/index.html">API Docs</a>
-                    </h5>
-                </li>
-
-
-            </ul>
-
-
-
-
-
-
-        </div>
-        <div class="col-sm-9">
-
-            <section class="content">
-
-                <h1 class="title">What is Dvare?</h1>
-
-                <p>The dvare-framework is a Java business rule expression language. The dvare-framework contains set of
-                    predefined which helps non-technical background peoples to describe business logic in the real
-                    domain.
-                </p>
-
-
-            </section>
-
-
-            <section class="content" id="dependency">
-
-                <h1 class="title">Dependency</h1>
-
-                <p>
-                    The artifact dvare-framework is published is a central repository. In order to use snapshot
-                    versions, you need to add the following maven repository in your pom.xml:
-                </p>
-
-                <pre><code>&lt;repository&gt;
-    &lt;id&gt;ossrh&lt;/id&gt;
-    &lt;url&gt;https://oss.sonatype.org/content/repositories/snapshots&lt;/url&gt;
-&lt;/repository&gt; </code></pre>
-
-
-                <pre><code class="language-xml" data-lang="xml">
-&lt;dependency&gt;
+<h3>Resources</h3>
+<a href="examples/Order.java">Java sample</a>
+<a href="dvare-framework/index.html">Javadoc · 2.2 snapshot</a>
+<a href="rules.html">Legacy Rules</a>
+<a href="rest-rules.html">Legacy REST API</a>
+</nav>
+<main>
+<div id="intro">
+<section class="hero" id="overview">
+<div><small>Java • Business rules</small>
+<h1>Dvare Framework</h1>
+<p>Write business rules as expressions and evaluate them against Java objects. Validate one order or process an entire batch.</p>
+<div class="buttons"><a class="primary" href="#dependency">Get started ↓</a><a href="#type-operations">Browse operations</a></div></div>
+<img src="img/branches.svg" alt="">
+</section>
+<section id="dependency">
+<small>01 / Installation</small>
+<h2>Add Dvare to your project</h2>
+<p>Use <a href="https://central.sonatype.com/artifact/org.dvare/dvare-framework/3.0">Dvare 3.0 from Maven Central</a>. Add this dependency inside your Maven <code>dependencies</code> element or use the Gradle equivalent.</p>
+<div class="snippet"><div class="tabs"><button aria-pressed="true" data-target="maven">Maven</button><button aria-pressed="false" data-target="gradle">Gradle</button></div>
+<pre id="maven"><code>&lt;dependency&gt;
     &lt;groupId&gt;org.dvare&lt;/groupId&gt;
     &lt;artifactId&gt;dvare-framework&lt;/artifactId&gt;
-    &lt;version&gt;2.3.0&lt;/version&gt;
-&lt;/dependency&gt;
-    </code></pre>
-                </code></pre>
+    &lt;version&gt;3.0&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+<pre id="gradle"><code>implementation("org.dvare:dvare-framework:3.0")</code></pre></div>
+</section>
+<section id="configuration">
+<small>02 / Quickstart</small>
+<h2>Evaluate your first rule</h2>
+<p>Save <a href="examples/Order.java" download>Order.java</a> in <code>src/main/java</code> and run its <code>main</code> method. The first order has three units and its code starts with A, so this rule returns <strong>true</strong>.</p>
+<pre><code>units &gt;= 2 and code -&gt; startsWith('A')</code></pre>
+<p id="ruleEngine">The parser uses <code>ContextsBinding</code> to look up field types. The evaluator reads actual values from <code>InstancesBinding</code>. Use the same context name in both places.</p>
+<pre><code>RuleConfiguration config = new RuleConfiguration();
+ContextsBinding types = new ContextsBinding();
+types.addContext("self", ExpressionParser.translate(Order.class));
 
+String rule = "units &gt;= 2 and code -&gt; startsWith('A')";
+Expression expression = config.getParser().fromString(rule, types);
 
-            </section>
+InstancesBinding data = new InstancesBinding();
+data.addInstance("self", new Order("A12", 3, 2.5f));
+Object result = config.getEvaluator()
+        .evaluate(new RuleBinding(expression), data);</code></pre>
+<p>In Spring, expose <code>RuleConfiguration</code> as a <code>@Bean</code> and inject it into your service. Create bindings for each input. Only evaluate trusted rules, since expressions can call Java methods and modify fields.</p>
+<details><summary>Spring configuration example</summary>
+<p>Add this method to a Spring configuration class with the <code>org.springframework.context.annotation.Bean</code> import.</p>
+<pre><code>@Bean
+public RuleConfiguration ruleConfiguration() {
+    return new RuleConfiguration();
+}</code></pre></details>
+</section>
+<section id="data-types">
+<small>03 / Inputs</small><h2>Data types and sample orders</h2>
+<p>Use single quotes for strings, decimal points for floats, <code>true</code> or <code>false</code> for booleans and <code>null</code> for missing values. Lists use square brackets. A chain arrow passes the previous result into the next operation.</p>
+<table><thead><tr><th>Order</th><th>code · String</th><th>units · Integer</th><th>price · Float</th></tr></thead>
+<tbody><tr><td>1</td><td>A12</td><td>3</td><td>2.5</td></tr><tr><td>2</td><td>B34</td><td>1</td><td>4.0</td></tr><tr><td>3</td><td>C56</td><td>3</td><td>1.5</td></tr></tbody></table>
+<p>Examples start with a fresh first order. <b>Batch</b> examples use all three rows. In <code>Order.java</code>, pass a quoted expression as the first program argument and add <code>batch</code> as the second for lists.</p>
+<pre><code>Order.run("code -&gt; substring(2,2)", false); // "12"
+Order.run("units -&gt; sum()", true);          // 7</code></pre>
+</section>
+<section id="dvare-example">
+<small>04 / Recipes</small><h2>Common use cases</h2>
+<h3>Validate an order</h3><p>Combine a <a href="#between">range check</a> with a <a href="#starts-with">prefix check</a>. The first order passes both.</p>
+<pre><code>units between [1,5] and code -&gt; startsWith('A')</code></pre>
+<h3>Match a code pattern</h3>
+<p>Wrap a regular expression in braces. The code A12 matches this pattern because it begins with A1.</p>
+<pre><code>code = {A1.*}</code></pre>
+<h3>Summarize a batch</h3><p>Sort the quantities before taking the <a href="#median">median</a>. The sorted sequence is 1, 3, 3 and the middle quantity is 3. The integer <a href="#mean">mean</a> truncates 7 divided by 3 to 2.</p>
+<pre><code>units -&gt; sort() -&gt; median()</code></pre>
+<h3 id="function-invocation">Extend a rule with Java</h3><p>The sample registers <code>Order.plus</code> with two integer parameters and an integer return type. Call it by name to add two units and get 5. Use <a href="#invoke">invoke</a> for an instance method instead.</p>
+<pre><code>fun (plus, units, 2)</code></pre>
+<details><summary>Register a function by annotation</summary>
+<p>As an alternative to manual registration, put this class in <code>demo.functions</code> and create the configuration with <code>new RuleConfiguration("demo.functions")</code>. Use one registration method per function.</p>
+<pre><code>package demo.functions;
 
-            <section class="content" id="configuration">
+import org.dvare.annotations.FunctionMethod;
+import org.dvare.annotations.FunctionService;
+import org.dvare.expression.datatype.DataType;
 
-                <h1 class="title">Configuration</h1>
-                <h3>Java config:</h3>
-                <pre class=""><code class="">RuleConfiguration ruleConfiguration= new RuleConfiguration(new String[]{"org.dvare.function"});</code></pre>
-
-                <h3>Spring Integration:</h3>
-                <!-- Configuration File -->
-                application-context.xml
-                <pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
-&lt;beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xmlns="http://www.springframework.org/schema/beans"
-        xsi:schemaLocation="http://www.springframework.org/schema/beans
-        http://www.springframework.org/schema/beans/spring-beans.xsd"&gt;
-    &lt;bean id="ruleEngine" class="org.dvare.spring.DvareConfigFactoryBean"&gt;
-        &lt;property name="functions"&gt;
-        &lt;/property&gt;
-            &lt;list&gt;
-                 &lt;value&gt;org.dvare.function&lt;/value&gt;
-            &lt;/list&gt;
-    &lt;/bean&gt;
-&lt;/beans&gt;</code></pre>
-
-
-                <!--  Rule Engine -->
-                <h3>Rule Engine</h3>
-                <pre><code>ApplicationContext context = new ClassPathXmlApplicationContext("application-context.xml");
-RuleConfiguration ruleConfiguration = context.getBean(RuleConfiguration.class);</code></pre>
-
-
-            </section>
-
-            <section class="content">
-
-                <h1 class="title"> Data Types & Predefined Operations</h1>
-
-                <h3 id="data-types">Data Types</h3>
-                <p>The dvare framework has all common data types. Following is the table giving details about all the
-                    data types available in the dvare framework.
-                </p>
-
-                <table class="table table-bordered">
-                    <thead>
-                    <tr>
-                        <th>Sr.No</th>
-                        <th>Name</th>
-                        <th>Description</th>
-                        <th>Literal Syntax</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>
-                            <a href="https://github.com/dvare/dvare-framework/blob/master/src/main/java/org/dvare/expression/datatype/StringType.java">StringType</a>
-                        </td>
-                        <td>A sequence of Chars.</td>
-                        <td>'dvare framework'</td>
-                    </tr>
-                    <tr>
-                        <td>2</td>
-                        <td>
-                            <a href="https://github.com/dvare/dvare-framework/blob/master/src/main/java/org/dvare/expression/datatype/IntegerType.java">IntegerType</a>
-                        </td>
-                        <td>32 bit signed value.</td>
-                        <td>10</td>
-                    </tr>
-                    <tr>
-                        <td>3</td>
-                        <td>
-                            <a href="https://github.com/dvare/dvare-framework/blob/master/src/main/java/org/dvare/expression/datatype/FloatType.java">FloatType</a>
-                        </td>
-                        <td>32 bit IEEE 754 single-precision float.</td>
-                        <td>10.10</td>
-                    </tr>
-                    <tr>
-                        <td>4</td>
-                        <td>
-                            <a href="https://github.com/dvare/dvare-framework/blob/master/src/main/java/org/dvare/expression/datatype/BooleanType.java">BooleanType</a>
-                        </td>
-                        <td>Either the literal "true" or the literal "false".</td>
-                        <td>true or false</td>
-                    </tr>
-                    <tr>
-                        <td>5</td>
-                        <td>
-                            <a href="https://github.com/dvare/dvare-framework/blob/master/src/main/java/org/dvare/expression/datatype/RegexType.java">RegexType</a>
-                        </td>
-                        <td>Java Regular Expressions for String comparison.</td>
-                        <td>{regex}</td>
-                    </tr>
-                    <tr>
-                        <td>6</td>
-                        <td>
-                            <a href="https://github.com/dvare/dvare-framework/blob/V2.1/src/main/java/org/dvare/expression/datatype/DateType.java">DateType</a>
-                        </td>
-                        <td>Java Time LocalDate.(dd-MM-yyyy) or (yyyy-MM-dd)</td>
-                        <td>30-12-2011 or 2011-12-30</td>
-                    </tr>
-                    <tr>
-                        <td>7</td>
-                        <td>
-                            <a href="https://github.com/dvare/dvare-framework/blob/master/src/main/java/org/dvare/expression/datatype/DateTimeType.java">DateTimeType</a>
-                        </td>
-                        <td>Java Time LocalDateTime. (dd-MM-yyyy-HH:mm:ss)</td>
-                        <td>30-12-2011-13:55:40</td>
-                    </tr>
-                    <tr>
-                        <td>8</td>
-                        <td>
-                            <a href="https://github.com/dvare/dvare-framework/blob/master/src/main/java/org/dvare/expression/datatype/NullType.java">NullType</a>
-                        </td>
-                        <td>Empty Value.</td>
-                        <td>null or NULL</td>
-                    </tr>
-                    <tr>
-                        <td>9</td>
-                        <td><a href="">StringListType</a></td>
-                        <td>Java List of String values.</td>
-                        <td>['dvare' , 'framework']</td>
-                    </tr>
-                    <tr>
-                        <td>9</td>
-                        <td><a href="">IntegerListType</a></td>
-                        <td>Java List of Integer values.</td>
-                        <td>[10, 20]</td>
-                    </tr>
-                    <tr>
-                        <td>9</td>
-                        <td><a href="">FloatListType</a></td>
-                        <td>Java List of Float values.</td>
-                        <td>[10.10 , 20.00]</td>
-                    </tr>
-                    <tr>
-                        <td>9</td>
-                        <td><a href="">BooleanListType</a></td>
-                        <td>Java List of Boolean values.</td>
-                        <td>[true , false]</td>
-                    </tr>
-                    </tbody>
-                </table>
-
-                <br/> <br/>
-
-                <h3 id="type-operations">Predefined Operations
-
-                </h3>
-                <p>The dare framework defines a number of operations on the data types. Following is the table giving
-                    details of the predefined operations on the data types.
-                </p>
-
-                <table class="table table-bordered">
-                    <thead>
-                    <tr>
-                        <th>Sr.No</th>
-                        <th>Name</th>
-                        <th>Predefined Operations</th>
-                        <th>Note</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>StringType</td>
-                        <td>toInteger(), toDate(), append(X), append(X),prepend(X), contains(X), startsWith(X),
-                            endsWith(X), substring(Q, P)
-                        </td>
-                        <td>X = String Literal, Q = Integer Literal [start from 1] , P = Integer Literal</td>
-                    </tr>
-                    <tr>
-                        <td>2</td>
-                        <td>IntegerType</td>
-                        <td>toString()</td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>3</td>
-                        <td>FloatType</td>
-                        <td>toString(), toInteger()</td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>4</td>
-                        <td>BooleanType</td>
-                        <td>toString()</td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>6</td>
-                        <td>DateType</td>
-                        <td>toString(), getYears(), addDays(P), addMonths(P), addYears(P)</td>
-                        <td>P = Integer Literal</td>
-                    </tr>
-                    <tr>
-                        <td>6</td>
-                        <td>DateTimeType</td>
-                        <td>toString()</td>
-                        <td></td>
-                    </tr>
-                    </tbody>
-                </table>
-            </section>
-
-
-            <section class="content">
-
-                <h1 class="title">Operators</h1>
-
-                <p>The dvare framework is rich in built-in operators and provides the arithmetic, relational, logical,
-                    assignment operations.</p>
-
-                <h3 id="arithmetic-operations">Arithmetic Operations</h3>
-                <table class="table table-bordered">
-                    <thead>
-                    <tr>
-                        <th>Sr.No</th>
-                        <th>Name</th>
-                        <th>Syntax</th>
-                        <th>Description</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>Add</td>
-                        <td>+, add</td>
-                        <td>Adds two operands.</td>
-                    </tr>
-                    <tr>
-                        <td>2</td>
-                        <td>Subtract</td>
-                        <td>-, sub</td>
-                        <td>Subtracts the second operand from the first.</td>
-                    </tr>
-                    <tr>
-                        <td>3</td>
-                        <td>Multiply</td>
-                        <td>*, mul</td>
-                        <td>Multiplies both operands.</td>
-                    </tr>
-                    <tr>
-                        <td>4</td>
-                        <td>Divide</td>
-                        <td>/, div</td>
-                        <td>Divides first operand by second.</td>
-                    </tr>
-                    <tr>
-                        <td>5</td>
-                        <td>Power</td>
-                        <td>^, pow</td>
-                        <td>Repeated multiplication of the first operand by the second time.</td>
-                    </tr>
-                    </tbody>
-                </table>
-                <br/><br/>
-                <h3 id="logical-operations">Logical Operations</h3>
-                <table class="table table-bordered">
-                    <thead>
-                    <tr>
-                        <th>Sr.No</th>
-                        <th>Name</th>
-                        <th>Syntax</th>
-                        <th>Description</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>And</td>
-                        <td>&amp;&amp;, and</td>
-                        <td>If both the operands are true then condition becomes true.</td>
-                    </tr>
-                    <tr>
-                        <td>2</td>
-                        <td>OR</td>
-                        <td>||, or</td>
-                        <td>If any one the operands are true then condition becomes true.</td>
-                    </tr>
-                    <tr>
-                        <td>3</td>
-                        <td>Not</td>
-                        <td>!, not</td>
-                        <td>If a condition is true then the operator will make condition false.</td>
-                    </tr>
-                    <tr>
-                        <td>4</td>
-                        <td>Implies</td>
-                        <td>=&gt;, implies</td>
-                        <td>If the first operand is true and the second operand is false condition becomes false.</td>
-                    </tr>
-                    </tbody>
-                </table>
-                <br/><br/>
-                <h3 id="comparison-operations">Relational Operations</h3>
-                <table class="table table-bordered">
-                    <thead>
-                    <tr>
-                        <th>Sr.No</th>
-                        <th>Name</th>
-                        <th>Syntax</th>
-                        <th>Description</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>Equals</td>
-                        <td>=, eq</td>
-                        <td>If two operands are equal condition becomes true.</td>
-                    </tr>
-                    <tr>
-                        <td>2</td>
-                        <td>Not Equals</td>
-                        <td>!=, ne</td>
-                        <td>If two operands are not equal condition becomes true.</td>
-                    </tr>
-                    <tr>
-                        <td>3</td>
-                        <td>Less Than</td>
-                        <td>&lt;, lt</td>
-                        <td>If the first operand is the less than the second operand condition becomes true.</td>
-                    </tr>
-                    <tr>
-                        <td>4</td>
-                        <td>Less Equals</td>
-                        <td>&lt;=, le</td>
-                        <td>If the first operand is less or equal second operand condition becomes true.</td>
-                    </tr>
-                    <tr>
-                        <td>5</td>
-                        <td>Greater Than</td>
-                        <td>&gt;, gt</td>
-                        <td>If the first operand is greater than the second operand condition becomes true.</td>
-                    </tr>
-                    <tr>
-                        <td>6</td>
-                        <td>Greater Equals</td>
-                        <td>&gt;=, ge</td>
-                        <td>If the first operand is greater or equal the second operand condition becomes true.</td>
-                    </tr>
-                    <tr>
-                        <td>7</td>
-                        <td>Between</td>
-                        <td>between</td>
-                        <td>If the first operand is between the range defined in a list inside second operand condition
-                            becomes true.
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>8</td>
-                        <td>In</td>
-                        <td>in</td>
-                        <td>If the list of values defined inside the second operand contains the first operand condition
-                            becomes true.
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>9</td>
-                        <td>Not In</td>
-                        <td>notIn</td>
-                        <td>If the list of values defined inside the second operand not contains the first operand
-                            condition becomes true.
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </section>
-
-
-            <section class="content" id="function-invocation">
-
-                <h1 class="title">Function Invocation</h1>
-
-                <p>The Dvare Frameworkallows to invoke java methods inside
-                    the
-                    rule.
-                    For
-                    Invocation you need to register
-                    class methods. For Registration annotate Java class with <b>@FunctionService</b>
-                    and annotate method with
-                    <b>@FunctionMethod</b> with return type and parameters
-                    elements.
-                    You
-                    also need to define package in rule configuration which use to scan these classes at
-                    run
-                    time.
-
-                    <!-- RuleEngine-->
-                <div class="highlight">Rule Engine Configuration</div>
-                <pre><code>RuleConfiguration factory = new RuleConfiguration(new String[]{"org.dvare.function"});</code></pre>
-
-                <!-- Function Class-->
-                <div class="highlight">Function Class</div>
-                <pre><code>package org.dvare.function;
 @FunctionService
-public class TestFunction {
-    @FunctionMethod(returnType = DataType.IntegerType, list = false, parameters = {DataType.IntegerType})
-    public Integer testFunction(Integer variable) {
-        System.out.println("inside testFunction with argument value: " + variable);
-        return variable;
+public class OrderFunctions {
+    @FunctionMethod(returnType = DataType.IntegerType,
+            parameters = {DataType.IntegerType, DataType.IntegerType})
+    public Integer plus(Integer a, Integer b) {
+        return a + b;
     }
-}
-</code></pre>
-
-
-                <table class="table table-bordered">
-                    <thead>
-                    <tr>
-                        <th> Operation Name</th>
-                        <th> Syntax</th>
-                        <th> DataTypes</th>
-                        <th> Operand</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <td> Function Call</td>
-                        <td> fun ( name , argements)</td>
-                        <td> Literal, Integer, Float, String, Boolean, Regex, Date</td>
-                        <td> Single or List</td>
-                    </tr>
-                    <tr>
-
-                    </tr>
-                    </tbody>
-                </table>
-
-
-            </section>
-
-
-            <section class="content" id="dvare-example">
-
-                <h1 class="title">Example</h1>
-
-                <pre><code>      public class DvareRuleTest extends TestCase {
-            SimpleDateFormat dateTimeFormat = new SimpleDateFormat("dd-MM-yyyy-HH:mm:ss");
-            SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
-
-            @Test
-             public void testApp() throws ExpressionParseException, InterpretException, ParseException {
-                RuleConfiguration factory = new RuleConfiguration(new String[]{"org.dvare.function"});
-
-                String exp = "Variable2 = (1 + 2) " +
-                " And Variable0 <= fun( testFunction , 10 ) " +
-                " And Variable1 in ['A','B'] " +
-                " And Variable2 between [2,4]" +
-                " And Variable3 > 3.0 " +
-                " And Variable4 = false " +
-                " And Variable5 in [12-05-2016,13-05-2016] " +
-                " And Variable6 in [12-05-2016-15:30:00,13-05-2016-15:30:00] " +
-                " And Variable7 in [R'B1.*',R'A1.*'] ";
-
-                Expression expression = factory.getParser().fromString(exp, EqualOperation.class);
-                Rule rule = new org.dvare.binding.rule.Rule(expression);
-
-                EqualOperation equalOperation = new EqualOperation();
-                equalOperation.setVariable0(10);
-                equalOperation.setVariable1("A");
-                equalOperation.setVariable2(3);
-                equalOperation.setVariable3(3.2f);
-                equalOperation.setVariable4(false);
-                equalOperation.setVariable5(dateFormat.parse("12-05-2016"));
-                equalOperation.setVariable6(dateTimeFormat.parse("12-05-2016-15:30:00"));
-                equalOperation.setVariable7("A1B2");
-
-                RuleEvaluator evaluator = factory.getEvaluator();
-                boolean result = evaluator.evaluate(rule, equalOperation);
-                assertTrue(result);
-             }
-      }</code></pre>
-                <pre><code>      package org.dvare.function;
-      @FunctionService
-      public class TestFunction {
-        @FunctionMethod(returnType = DataType.IntegerType, list = false, parameters = {DataType.IntegerType})
-         public Integer testFunction(Integer variable) {
-               System.out.println("inside testFunction with argument value: " + variable);
-               return variable;
-        }
-      }
-</code></pre>
-
-            </section>
-
-        </div>
-    </div>
-
+}</code></pre></details>
+</section>
 </div>
-<div class="forkme __web-inspector-hide-shortcut__">
-    <a href="https://github.com/dvare/dvare-framework#fork-destination-box">
-        <img src="https://s3.amazonaws.com/github/ribbons/forkme_right_white_ffffff.png" alt="Fork me on GitHub">
-    </a>
-</div>
+<section id="type-operations">
+<small>Language reference</small><h2>Operation examples</h2>
+<p>Run an expression with <a href="examples/Order.java">Order.java</a>. Results use the <a href="#data-types">sample orders</a>. Each <b>Source build</b> example requires the <a href="https://github.com/dvare/dvare-framework/tree/3ba70706494f6acb959f6a5eacd2e804aa4a5e31">tested source revision</a> for the syntax shown. All other Dvare expressions also work on 3.0.</p>
+<details><summary>How to use the source build</summary><p>Install Git, Maven and JDK 21. Run these commands, then change the dependency version in your application to <code>3.1-SNAPSHOT</code>.</p>
+<pre><code>git clone https://github.com/dvare/dvare-framework.git
+cd dvare-framework
+git checkout 3ba7070
+mvn install</code></pre></details>
+</section>
+<div id="results" role="status"></div>
+<section class="group" id="comparison-operations"><h2>Comparison</h2>
+<article id="equal">
+<h3><a href="#equal">=</a></h3>
+<p>Check the product code.</p>
+<pre><code>code = 'A12'</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>eq</code></div>
+</article>
+<article id="not-equal">
+<h3><a href="#not-equal">!=</a></h3>
+<p>Reject a cancelled code.</p>
+<pre><code>code != 'VOID'</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>ne · &lt;&gt;</code></div>
+</article>
+<article id="less">
+<h3><a href="#less">&lt;</a></h3>
+<p>Stay below the price cap.</p>
+<pre><code>price &lt; 3.0</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>lt</code></div>
+</article>
+<article id="less-equal">
+<h3><a href="#less-equal">&lt;=</a></h3>
+<p>Allow the maximum quantity.</p>
+<pre><code>units &lt;= 3</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>le</code></div>
+</article>
+<article id="greater">
+<h3><a href="#greater">&gt;</a></h3>
+<p>Require a positive price.</p>
+<pre><code>price &gt; 0.0</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>gt</code></div>
+</article>
+<article id="greater-equal">
+<h3><a href="#greater-equal">&gt;=</a></h3>
+<p>Meet a minimum order size.</p>
+<pre><code>units &gt;= 2</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>ge</code></div>
+</article>
+<article id="in">
+<h3><a href="#in">in</a></h3>
+<p>Accept a listed code.</p>
+<pre><code>code in ['A12','B34']</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>IN · In</code></div>
+</article>
+<article id="not-in">
+<h3><a href="#not-in">notIn</a></h3>
+<p>Exclude blocked codes.</p>
+<pre><code>code notIn ['X00','Y00']</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>NOTIN · NotIn</code></div>
+</article>
+<article id="between">
+<h3><a href="#between">between</a></h3>
+<p>Check a quantity range.</p>
+<pre><code>units between [1,5]</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>Between</code></div>
+</article>
+</section>
+<section class="group" id="logical-operations"><h2>Logic</h2>
+<article id="and">
+<h3><a href="#and">and</a></h3>
+<p>Require both quantity and prefix.</p>
+<pre><code>units &gt;= 2 and code -&gt; startsWith('A')</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>AND · And · &amp;&amp;</code></div>
+</article>
+<article id="or">
+<h3><a href="#or">or</a></h3>
+<p>Accept either condition.</p>
+<pre><code>units &gt; 5 or code = 'A12'</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>OR · ||</code></div>
+</article>
+<article id="not">
+<h3><a href="#not">not</a></h3>
+<p>Invert a comparison.</p>
+<pre><code>not (units = 0)</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>NOT · Not · !</code></div>
+</article>
+<article id="implies">
+<h3><a href="#implies">implies</a></h3>
+<p>Require a positive price for bulk orders.</p>
+<pre><code>units &gt;= 3 implies price &gt; 0.0</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>Implies · =&gt;</code></div>
+</article>
+</section>
+<section class="group" id="arithmetic-operations"><h2>Arithmetic</h2>
+<article id="add">
+<h3><a href="#add">+</a></h3>
+<p>Include one spare.</p>
+<pre><code>units + 1</code></pre>
+<div class="output">Result <samp>4</samp></div>
+<div class="aliases">Tokens <code>Add · add</code></div>
+</article>
+<article id="subtract">
+<h3><a href="#subtract">-</a></h3>
+<p>Remove a returned unit.</p>
+<pre><code>units - 1</code></pre>
+<div class="output">Result <samp>2</samp></div>
+<div class="aliases">Tokens <code>Sub · sub</code></div>
+</article>
+<article id="mul">
+<h3><a href="#mul">*</a></h3>
+<p>Count items in packs of four.</p>
+<pre><code>units * 4</code></pre>
+<div class="output">Result <samp>12</samp></div>
+<div class="aliases">Tokens <code>Mul · mul</code></div>
+</article>
+<article id="divide">
+<h3><a href="#divide">/</a></h3>
+<p>Split twelve items into equal groups.</p>
+<pre><code>12 / units</code></pre>
+<div class="output">Result <samp>4</samp></div>
+<div class="aliases">Tokens <code>Div · div</code></div>
+</article>
+<article id="power">
+<h3><a href="#power">^</a></h3>
+<p>Square the quantity.</p>
+<pre><code>units ^ 2</code></pre>
+<div class="output">Result <samp>9</samp></div>
+<div class="aliases">Tokens <code>Pow · pow</code></div>
+</article>
+<article id="min">
+<h3><a href="#min">min</a></h3>
+<p>Cap the quantity at two.</p>
+<pre><code>units min 2</code></pre>
+<div class="output">Result <samp>2</samp></div>
+<div class="aliases">Tokens <code>Min</code></div>
+</article>
+<article id="max">
+<h3><a href="#max">max</a></h3>
+<p>Enforce a minimum of five.</p>
+<pre><code>units max 5</code></pre>
+<div class="output">Result <samp>5</samp></div>
+<div class="aliases">Tokens <code>Max</code></div>
+</article>
+<article id="priority-start">
+<h3><a href="#priority-start">( )</a></h3>
+<p>Add before multiplying.</p>
+<pre><code>(units + 1) * 2</code></pre>
+<div class="output">Result <samp>8</samp></div>
+<div class="aliases">Tokens <code>( · )</code></div>
+</article>
+</section>
+<section class="group" id="text"><h2>Text</h2>
+<article id="length">
+<h3><a href="#length">length</a></h3>
+<p>Count characters.</p>
+<pre><code>code -&gt; length()</code></pre>
+<div class="output">Result <samp>3</samp></div>
+<div class="aliases">Tokens <code>Length</code></div>
+</article>
+<article id="trim">
+<h3><a href="#trim">trim</a></h3>
+<p>Remove surrounding spaces.</p>
+<pre><code>'  A12  ' -&gt; trim()</code></pre>
+<div class="output">Result <samp>'A12'</samp></div>
+<div class="aliases">Tokens <code>Trim</code></div>
+</article>
+<article id="substring">
+<h3><a href="#substring">substring</a></h3>
+<p>Take two characters starting at position two.</p>
+<pre><code>code -&gt; substring(2,2)</code></pre>
+<div class="output">Result <samp>'12'</samp></div>
+<div class="aliases">Tokens <code>Substring</code></div>
+</article>
+<article id="append">
+<h3><a href="#append">append</a></h3>
+<p>Attach a warehouse suffix.</p>
+<pre><code>code -&gt; append('EU')</code></pre>
+<div class="output">Result <samp>'A12EU'</samp></div>
+<div class="aliases">Tokens <code>Append</code></div>
+</article>
+<article id="prepend">
+<h3><a href="#prepend">prepend</a></h3>
+<p>Add a stock prefix.</p>
+<pre><code>code -&gt; prepend('SKU')</code></pre>
+<div class="output">Result <samp>'SKUA12'</samp></div>
+<div class="aliases">Tokens <code>Prepend</code></div>
+</article>
+<article id="contains">
+<h3><a href="#contains">contains</a></h3>
+<p>Look for a sequence.</p>
+<pre><code>code -&gt; contains('12')</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>Contains</code></div>
+</article>
+<article id="starts-with">
+<h3><a href="#starts-with">startsWith</a></h3>
+<p>Check the product family.</p>
+<pre><code>code -&gt; startsWith('A')</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>Startswith · StartsWith · startswith</code></div>
+</article>
+<article id="ends-with">
+<h3><a href="#ends-with">endsWith</a></h3>
+<p>Check the final digit.</p>
+<pre><code>code -&gt; endsWith('2')</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>Endswith · EndsWith · endswith</code></div>
+</article>
+<article id="to-integer">
+<h3><a href="#to-integer">toInteger</a></h3>
+<p>Convert numeric text.</p>
+<pre><code>'12' -&gt; toInteger()</code></pre>
+<div class="output">Result <samp>12</samp></div>
+<div class="aliases">Tokens <code>ToInteger</code></div>
+</article>
+<article id="to-string">
+<h3><a href="#to-string">toString</a></h3>
+<p>Format the quantity as text.</p>
+<pre><code>units -&gt; toString()</code></pre>
+<div class="output">Result <samp>'3'</samp></div>
+<div class="aliases">Tokens <code>ToString</code></div>
+</article>
+<article id="to-boolean">
+<h3><a href="#to-boolean">toBoolean</a></h3>
+<p>Convert a text flag.</p>
+<pre><code>'true' -&gt; toBoolean()</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>ToBoolean</code></div>
+</article>
+</section>
+<section class="group" id="dates"><h2>Dates</h2>
+<article id="date">
+<h3><a href="#date">date</a></h3>
+<p>Parse a day with an explicit format.</p>
+<pre><code>date ( 12-05-2016 , dd-MM-yyyy )</code></pre>
+<div class="output">Result <samp>2016-05-12</samp></div>
+<div class="aliases">Tokens <code>Date</code></div>
+</article>
+<article id="date-time">
+<h3><a href="#date-time">dateTime</a></h3>
+<p>Include a time of day.</p>
+<pre><code>dateTime ( 12-05-2016-15:30:00 , dd-MM-yyyy-HH:mm:ss )</code></pre>
+<div class="output">Result <samp>2016-05-12T15:30</samp></div>
+<div class="aliases">Tokens <code>DateTime</code></div>
+</article>
+<article id="to-day">
+<h3><a href="#to-day">today</a></h3>
+<p>Read the current date.</p>
+<pre><code>today()</code></pre>
+<div class="output">Result <samp>Current date</samp></div>
+</article>
+<article id="to-date">
+<h3><a href="#to-date">toDate</a></h3>
+<p>Convert text to a date.</p>
+<pre><code>'12-05-2016' -&gt; toDate()</code></pre>
+<div class="output">Result <samp>2016-05-12</samp></div>
+<div class="aliases">Tokens <code>ToDate</code></div>
+</article>
+<article id="add-years">
+<h3><a href="#add-years">addYears</a></h3>
+<p>Add years.</p>
+<pre><code>date ( 12-05-2016 , dd-MM-yyyy ) -&gt; addYears(2)</code></pre>
+<div class="output">Result <samp>2018-05-12</samp></div>
+<div class="aliases">Tokens <code>AddYears</code></div>
+</article>
+<article id="add-months">
+<h3><a href="#add-months">addMonths</a></h3>
+<p>Add months.</p>
+<pre><code>date ( 12-05-2016 , dd-MM-yyyy ) -&gt; addMonths(2)</code></pre>
+<div class="output">Result <samp>2016-07-12</samp></div>
+<div class="aliases">Tokens <code>AddMonths</code></div>
+</article>
+<article id="add-days">
+<h3><a href="#add-days">addDays</a></h3>
+<p>Add days.</p>
+<pre><code>date ( 12-05-2016 , dd-MM-yyyy ) -&gt; addDays(2)</code></pre>
+<div class="output">Result <samp>2016-05-14</samp></div>
+<div class="aliases">Tokens <code>AddDays</code></div>
+</article>
+<article id="sub-years">
+<h3><a href="#sub-years">subYears</a></h3>
+<p>Subtract years.</p>
+<pre><code>date ( 12-05-2016 , dd-MM-yyyy ) -&gt; subYears(2)</code></pre>
+<div class="output">Result <samp>2014-05-12</samp></div>
+<div class="aliases">Tokens <code>SubYears</code></div>
+</article>
+<article id="sub-months">
+<h3><a href="#sub-months">subMonths</a></h3>
+<p>Subtract months.</p>
+<pre><code>date ( 12-05-2016 , dd-MM-yyyy ) -&gt; subMonths(2)</code></pre>
+<div class="output">Result <samp>2016-03-12</samp></div>
+<div class="aliases">Tokens <code>SubMonths</code></div>
+</article>
+<article id="sub-days">
+<h3><a href="#sub-days">subDays</a></h3>
+<p>Subtract days.</p>
+<pre><code>date ( 12-05-2016 , dd-MM-yyyy ) -&gt; subDays(2)</code></pre>
+<div class="output">Result <samp>2016-05-10</samp></div>
+<div class="aliases">Tokens <code>SubDays</code></div>
+</article>
+<article id="set-year">
+<h3><a href="#set-year">setYear</a></h3>
+<p>Set year.</p>
+<pre><code>date ( 12-05-2016 , dd-MM-yyyy ) -&gt; setYear(2020)</code></pre>
+<div class="output">Result <samp>2020-05-12</samp></div>
+<div class="aliases">Tokens <code>SetYear</code></div>
+</article>
+<article id="set-month">
+<h3><a href="#set-month">setMonth</a></h3>
+<p>Set month.</p>
+<pre><code>date ( 12-05-2016 , dd-MM-yyyy ) -&gt; setMonth(8)</code></pre>
+<div class="output">Result <samp>2016-08-12</samp></div>
+<div class="aliases">Tokens <code>SetMonth</code></div>
+</article>
+<article id="set-day">
+<h3><a href="#set-day">setDay</a></h3>
+<p>Set day.</p>
+<pre><code>date ( 12-05-2016 , dd-MM-yyyy ) -&gt; setDay(20)</code></pre>
+<div class="output">Result <samp>2016-05-20</samp></div>
+<div class="aliases">Tokens <code>SetDay</code></div>
+</article>
+<article id="get-year">
+<h3><a href="#get-year">getYear</a></h3>
+<p>Extract the year.</p>
+<pre><code>date ( 12-05-2016 , dd-MM-yyyy ) -&gt; getYear()</code></pre>
+<div class="output">Result <samp>2016</samp></div>
+<div class="aliases">Tokens <code>GetYear · GetYears · getYears</code></div>
+</article>
+</section>
+<section class="group" id="decisions"><h2>Decisions</h2>
+<article id="if">
+<h3><a href="#if">if … then … else … endif</a> <b class="source">Source build</b></h3>
+<p>Choose a shipping tier.</p>
+<pre><code>IF units &gt;= 3 THEN 'bulk' ELSE 'standard' ENDIF</code></pre>
+<div class="output">Result <samp>'bulk'</samp></div>
+<div class="aliases">Tokens <code>IF · if · THEN · then · ELSE · else · ENDIF · endif</code></div>
+</article>
+<article id="ternary">
+<h3><a href="#ternary">?</a> <b class="source">Source build</b></h3>
+<p>Choose a numeric discount.</p>
+<pre><code>units &gt;= 3 ? (10 : 0)</code></pre>
+<div class="output">Result <samp>10</samp></div>
+</article>
+<article id="assign">
+<h3><a href="#assign">:=</a></h3>
+<p>Update the current order.</p>
+<pre><code>units := 5</code></pre>
+<div class="output">Result <samp>5</samp></div>
+<div class="aliases">Tokens <code>assign · update</code></div>
+</article>
+<article id="separator">
+<h3><a href="#separator">;</a></h3>
+<p>Update two fields in sequence.</p>
+<pre><code>units := 5 ; code := 'B34'</code></pre>
+<div class="output">Result <samp>'B34'</samp></div>
+<div class="aliases">Tokens <code>along</code></div>
+</article>
+<article id="def">
+<h3><a href="#def">def</a></h3>
+<p>Define and read a temporary quantity.</p>
+<pre><code>def tmp.qty:IntegerType := 4 ; tmp.qty + 1</code></pre>
+<div class="output">Result <samp>5</samp></div>
+<div class="aliases">Tokens <code>Def</code></div>
+</article>
+<article id="print">
+<h3><a href="#print">print</a></h3>
+<p>Log the current code.</p>
+<pre><code>print (code)</code></pre>
+<div class="output">Result <samp>'A12'</samp></div>
+<div class="aliases">Tokens <code>Print · Log · log</code></div>
+</article>
+<article id="function">
+<h3><a href="#function">fun</a></h3>
+<p>Call the registered Java addition method.</p>
+<pre><code>fun (plus, units, 2)</code></pre>
+<details><summary>Register a function by annotation</summary>
+<p>As an alternative to manual registration, put this class in <code>demo.functions</code> and create the configuration with <code>new RuleConfiguration("demo.functions")</code>. Use one registration method per function.</p>
+<pre><code>package demo.functions;
 
-<!-- Footer -->
-<footer class="footer">
-    <div class="container-fluid">
-        Last updated on 19th Jul 2017 <p class="copyright pull-right">Copyright &copy; 2017 - <a
-            href="http://raneto.com">Powered by Raneto</a></p>
-    </div>
-</footer>
+import org.dvare.annotations.FunctionMethod;
+import org.dvare.annotations.FunctionService;
+import org.dvare.expression.datatype.DataType;
 
-
-<!-- JavaScript -->
-<script src="js/jquery.min.js"></script>
-<script src="js/bootstrap.min.js"></script>
-<script src="js/highlight.pack.min.js"></script>
-<script src="js/fitvids.min.js"></script>
-<script src="js/masonry.pkgd.min.js"></script>
-<script src="js/ghostdown.js"></script>
-<script src="js/raneto.js"></script>
-
-
-</body>
-</html>
+@FunctionService
+public class OrderFunctions {
+    @FunctionMethod(returnType = DataType.IntegerType,
+            parameters = {DataType.IntegerType, DataType.IntegerType})
+    public Integer plus(Integer a, Integer b) {
+        return a + b;
+    }
+}</code></pre></details>
+<div class="output">Result <samp>5</samp></div>
+<div class="aliases">Tokens <code>Function · function</code></div>
+</article>
+<article id="invoke">
+<h3><a href="#invoke">invoke</a></h3>
+<p>Call Java substring with zero-based indexes.</p>
+<pre><code>invoke (code#substring, 0,2)</code></pre>
+<div class="output">Result <samp>'A1'</samp></div>
+<div class="aliases">Tokens <code>Invoke</code></div>
+</article>
+</section>
+<section class="group" id="lists"><h2>Lists</h2>
+<article id="list-start">
+<h3><a href="#list-start">[ ]</a></h3>
+<p>Supply a list of allowed quantities.</p>
+<pre><code>units in [1,3,5]</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>[ · ]</code></div>
+</article>
+<article id="values">
+<h3><a href="#values">values</a> <b>Batch</b></h3>
+<p>Collect quantities in row order.</p>
+<pre><code>units -&gt; values()</code></pre>
+<div class="output">Result <samp>[3, 1, 3]</samp></div>
+<div class="aliases">Tokens <code>Values · rights</code></div>
+</article>
+<article id="filter">
+<h3><a href="#filter">filter · let</a> <b>Batch</b></h3>
+<p>Keep codes other than B34.</p>
+<pre><code>code -&gt; filter(let item:StringType != 'B34')</code></pre>
+<div class="output">Result <samp>[A12, C56]</samp></div>
+<div class="aliases">Tokens <code>Filter · filter · let · Let</code></div>
+</article>
+<article id="map">
+<h3><a href="#map">map</a> <b>Batch</b></h3>
+<p>Extract the digits from each code.</p>
+<pre><code>code -&gt; map(let item:StringType -&gt; substring(2,2))</code></pre>
+<div class="output">Result <samp>[12, 34, 56]</samp></div>
+<div class="aliases">Tokens <code>Map</code></div>
+</article>
+<article id="sort">
+<h3><a href="#sort">sort</a> <b>Batch</b></h3>
+<p>Order quantities from low to high.</p>
+<pre><code>units -&gt; sort()</code></pre>
+<div class="output">Result <samp>[1, 3, 3]</samp></div>
+<div class="aliases">Tokens <code>Sort</code></div>
+</article>
+<article id="distinct">
+<h3><a href="#distinct">distinct</a> <b>Batch</b><b class="source">Source build</b></h3>
+<p>Remove duplicate quantities.</p>
+<pre><code>units -&gt; distinct()</code></pre>
+<div class="output">Result <samp>[3, 1]</samp></div>
+<div class="aliases">Tokens <code>Distinct</code></div>
+</article>
+<article id="get-item">
+<h3><a href="#get-item">getItem</a> <b>Batch</b></h3>
+<p>Read the second code.</p>
+<pre><code>code -&gt; getItem(2)</code></pre>
+<div class="output">Result <samp>'B34'</samp></div>
+<div class="aliases">Tokens <code>GetItem</code></div>
+</article>
+<article id="has-item">
+<h3><a href="#has-item">hasItem</a> <b>Batch</b></h3>
+<p>Look for a code.</p>
+<pre><code>code -&gt; hasItem('B34')</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>HasItem</code></div>
+</article>
+<article id="item-position">
+<h3><a href="#item-position">itemPosition</a> <b>Batch</b></h3>
+<p>Locate the second code.</p>
+<pre><code>code -&gt; itemPosition('B34')</code></pre>
+<div class="output">Result <samp>2</samp></div>
+<div class="aliases">Tokens <code>ItemPosition · itemPos</code></div>
+</article>
+<article id="first">
+<h3><a href="#first">first</a> <b>Batch</b></h3>
+<p>Read the first code.</p>
+<pre><code>code -&gt; first()</code></pre>
+<div class="output">Result <samp>'A12'</samp></div>
+<div class="aliases">Tokens <code>First</code></div>
+</article>
+<article id="last">
+<h3><a href="#last">last</a> <b>Batch</b></h3>
+<p>Read the last code.</p>
+<pre><code>code -&gt; last()</code></pre>
+<div class="output">Result <samp>'C56'</samp></div>
+<div class="aliases">Tokens <code>Last</code></div>
+</article>
+<article id="size">
+<h3><a href="#size">size</a> <b>Batch</b></h3>
+<p>Count all orders.</p>
+<pre><code>code -&gt; size()</code></pre>
+<div class="output">Result <samp>3</samp></div>
+<div class="aliases">Tokens <code>Size</code></div>
+</article>
+<article id="not-empty">
+<h3><a href="#not-empty">notEmpty</a> <b>Batch</b></h3>
+<p>Require at least one code.</p>
+<pre><code>code -&gt; notEmpty()</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>NotEMPTY</code></div>
+</article>
+<article id="is-empty">
+<h3><a href="#is-empty">isEmpty</a> <b>Batch</b></h3>
+<p>Check whether the collection is empty.</p>
+<pre><code>code -&gt; isEmpty()</code></pre>
+<div class="output">Result <samp>false</samp></div>
+<div class="aliases">Tokens <code>ISEMPTY</code></div>
+</article>
+<article id="join"><h3><a href="#join">join</a> <b>Unavailable</b></h3>
+<p>The enum lists Join and join, but the framework registers no implementation. To combine codes, collect them with <a href="#values">values()</a> and join the strings in Java.</p>
+<pre><code>String.join(", ", Arrays.asList("A12", "B34", "C56"))</code></pre><div class="output">Java result <samp>A12, B34, C56</samp></div></article></section>
+<section class="group" id="statistics"><h2>Statistics</h2>
+<article id="maximum">
+<h3><a href="#maximum">maximum</a> <b>Batch</b></h3>
+<p>Find the largest quantity.</p>
+<pre><code>units -&gt; maximum()</code></pre>
+<div class="output">Result <samp>3</samp></div>
+<div class="aliases">Tokens <code>Maximum</code></div>
+</article>
+<article id="minimum">
+<h3><a href="#minimum">minimum</a> <b>Batch</b></h3>
+<p>Find the smallest quantity.</p>
+<pre><code>units -&gt; minimum()</code></pre>
+<div class="output">Result <samp>1</samp></div>
+<div class="aliases">Tokens <code>Minimum</code></div>
+</article>
+<article id="sum">
+<h3><a href="#sum">sum</a> <b>Batch</b></h3>
+<p>Total the units.</p>
+<pre><code>units -&gt; sum()</code></pre>
+<div class="output">Result <samp>7</samp></div>
+<div class="aliases">Tokens <code>Sum</code></div>
+</article>
+<article id="mean">
+<h3><a href="#mean">mean</a> <b>Batch</b></h3>
+<p>Compute the integer mean.</p>
+<pre><code>units -&gt; mean()</code></pre>
+<div class="output">Result <samp>2</samp></div>
+<div class="aliases">Tokens <code>Mean · Avg · avg</code></div>
+</article>
+<article id="median">
+<h3><a href="#median">median</a> <b>Batch</b></h3>
+<p>Find the middle value after sorting.</p>
+<pre><code>units -&gt; sort() -&gt; median()</code></pre>
+<div class="output">Result <samp>3</samp></div>
+<div class="aliases">Tokens <code>Median</code></div>
+</article>
+<article id="mode">
+<h3><a href="#mode">mode</a> <b>Batch</b></h3>
+<p>Find the most frequent quantity.</p>
+<pre><code>units -&gt; mode()</code></pre>
+<div class="output">Result <samp>3</samp></div>
+<div class="aliases">Tokens <code>Mode</code></div>
+</article>
+</section>
+<section class="group" id="matching"><h2>Matching</h2>
+<article id="match">
+<h3><a href="#match">match</a> <b>Batch</b></h3>
+<p>Require the listed codes to occur.</p>
+<pre><code>match(self.code, ['A12','B34'])</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>Match</code></div>
+</article>
+<article id="inside-comb">
+<h3><a href="#inside-comb">insideComb</a> <b>Batch</b></h3>
+<p>Allow only the listed codes.</p>
+<pre><code>insideComb(self.code, ['A12','B34','C56'])</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>InsideComb</code></div>
+</article>
+<article id="comb-exists">
+<h3><a href="#comb-exists">combExists</a> <b>Batch</b></h3>
+<p>Require every specified code.</p>
+<pre><code>combExists(self.code, ['A12','B34'])</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>CombExists</code></div>
+</article>
+<article id="both-inside-exists-comb">
+<h3><a href="#both-inside-exists-comb">insideExistsComb</a> <b>Batch</b></h3>
+<p>Check coverage in both directions.</p>
+<pre><code>insideExistsComb(self.code, ['A12','B34','C56'])</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>InsideExistsComb</code></div>
+</article>
+<article id="forall">
+<h3><a href="#forall">forAll … endForAll</a> <b>Batch</b></h3>
+<p>Require a positive quantity on every row.</p>
+<pre><code>forAll self row | row.units &gt; 0 endForAll</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>forAll · ForAll · endForAll · EndForAll</code></div>
+</article>
+<article id="foreach">
+<h3><a href="#foreach">forEach … endForEach</a> <b>Batch</b></h3>
+<p>Extract digits from each row.</p>
+<pre><code>forEach self row | row.code -&gt; substring(2,2) endForEach</code></pre>
+<div class="output">Result <samp>[12, 34, 56]</samp></div>
+<div class="aliases">Tokens <code>forEach · ForEach · endForEach · EndForEach</code></div>
+</article>
+</section>
+<section class="group" id="pairs-and-triples"><h2>Pairs and triples</h2>
+<article id="to-pair">
+<h3><a href="#to-pair">toPair</a></h3>
+<p>Check the paired quantity.</p>
+<pre><code>toPair(code,units) -&gt; toValue() = 3</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>ToPair</code></div>
+</article>
+<article id="to-key">
+<h3><a href="#to-key">toKey</a></h3>
+<p>Read the key of a pair.</p>
+<pre><code>toPair(code,units) -&gt; toKey()</code></pre>
+<div class="output">Result <samp>'A12'</samp></div>
+<div class="aliases">Tokens <code>ToKey · getKey · GetKey</code></div>
+</article>
+<article id="to-value">
+<h3><a href="#to-value">toValue</a></h3>
+<p>Read the value of a pair.</p>
+<pre><code>toPair(code,units) -&gt; toValue()</code></pre>
+<div class="output">Result <samp>3</samp></div>
+<div class="aliases">Tokens <code>ToValue · getValue · GetValue</code></div>
+</article>
+<article id="pair-list">
+<h3><a href="#pair-list">Pair</a> <b>Batch</b></h3>
+<p>Build one pair per order.</p>
+<pre><code>Pair(code,units) -&gt; size()</code></pre>
+<div class="output">Result <samp>3</samp></div>
+<div class="aliases">Tokens <code>pair · PairList · pairList</code></div>
+</article>
+<article id="keys">
+<h3><a href="#keys">keys</a> <b>Batch</b></h3>
+<p>Collect pair keys.</p>
+<pre><code>Pair(code,units) -&gt; keys()</code></pre>
+<div class="output">Result <samp>[A12, B34, C56]</samp></div>
+<div class="aliases">Tokens <code>Keys · lefts</code></div>
+</article>
+<article id="to-triple">
+<h3><a href="#to-triple">toTriple</a> <b class="source">Source build</b></h3>
+<p>Check the price in a triple.</p>
+<pre><code>toTriple(code,units,price) -&gt; toRight() = 2.5</code></pre>
+<div class="output">Result <samp>true</samp></div>
+<div class="aliases">Tokens <code>ToTriple</code></div>
+</article>
+<article id="to-left">
+<h3><a href="#to-left">toLeft</a> <b class="source">Source build</b></h3>
+<p>Read the first field.</p>
+<pre><code>toTriple(code,units,price) -&gt; toLeft()</code></pre>
+<div class="output">Result <samp>'A12'</samp></div>
+<div class="aliases">Tokens <code>ToLeft · getLeft · GetLeft</code></div>
+</article>
+<article id="to-middle">
+<h3><a href="#to-middle">toMiddle</a> <b class="source">Source build</b></h3>
+<p>Read the second field.</p>
+<pre><code>toTriple(code,units,price) -&gt; toMiddle()</code></pre>
+<div class="output">Result <samp>3</samp></div>
+<div class="aliases">Tokens <code>ToMiddle · getMiddle · GetMiddle</code></div>
+</article>
+<article id="to-right">
+<h3><a href="#to-right">toRight</a> <b class="source">Source build</b></h3>
+<p>Read the third field.</p>
+<pre><code>toTriple(code,units,price) -&gt; toRight()</code></pre>
+<div class="output">Result <samp>2.5</samp></div>
+<div class="aliases">Tokens <code>ToRight · getRight · GetRight</code></div>
+</article>
+<article id="triple-list">
+<h3><a href="#triple-list">Triple</a> <b>Batch</b><b class="source">Source build</b></h3>
+<p>Build one triple per order.</p>
+<pre><code>Triple(code,units,price) -&gt; size()</code></pre>
+<div class="output">Result <samp>3</samp></div>
+<div class="aliases">Tokens <code>triple · TripleList · tripleList</code></div>
+</article>
+<article id="middles">
+<h3><a href="#middles">middles</a> <b>Batch</b><b class="source">Source build</b></h3>
+<p>Collect middle fields.</p>
+<pre><code>Triple(code,units,price) -&gt; middles()</code></pre>
+<div class="output">Result <samp>[3, 1, 3]</samp></div>
+<div class="aliases">Tokens <code>Middles</code></div>
+</article>
+</section>
+<footer>Dvare Framework · <a href="https://github.com/dvare/dvare.github.io/issues">Report a documentation issue</a></footer>
+</main></div></body></html>
