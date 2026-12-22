@@ -5,7 +5,6 @@ GitHub Pages serves the repository root. Run `python3 -m http.server 8000` here 
 - Edit the guide and reference in `index.html`. Preserve fragment IDs for shared links.
 - Each operation article contains a rule, a result and optional **Batch** and **Source build** labels. Check the rule with fresh data from [Order.java](examples/Order.java). The article for the unimplemented join operation shows a Java alternative.
 - The reference follows [OperationType at 3ba7070](https://github.com/dvare/dvare-framework/blob/3ba70706494f6acb959f6a5eacd2e804aa4a5e31/src/main/java/org/dvare/expression/operation/OperationType.java). Update the source revision and example counts when adding operations.
-- The Rules and REST pages document a historical project. The bundled Javadoc covers 2.2-SNAPSHOT.
 
 ## Verify the examples
 
