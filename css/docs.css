@@ -1,0 +1,103 @@
+:root { --ink:#191933; --muted:#525770; --violet:#5a3acb; --line:#e3e4ed; --top:72px; }
+* { box-sizing:border-box }
+body { margin:0; font:16px/1.65 system-ui,sans-serif; color:var(--ink) }
+[hidden] { display:none!important }
+a { color:var(--violet); text-decoration:none }
+a:hover { text-decoration:underline }
+button,input { font:inherit; color:inherit }
+button,summary { cursor:pointer }
+button { border:0; background:none }
+header { position:sticky; top:0; background:white; z-index:5; border-bottom:1px solid var(--line) }
+.bar,.layout { max-width:1320px; padding:0 4%; margin:auto; display:flex; gap:5% }
+.bar { height:var(--top); align-items:center }
+.logo,.github { color:var(--ink); font-weight:650 }
+.logo { display:flex; gap:10px; align-items:center; font-size:23px; letter-spacing:-1px }
+.logo span { font-size:16px; color:var(--muted); font-weight:450; letter-spacing:0; border-left:1px solid var(--line); padding-left:12px }
+label { display:flex; align-items:center; background:#f7f8fc; color:var(--muted); border:1px solid var(--line); padding:7px 12px; border-radius:10px; width:min(36vw,415px); gap:8px; margin-left:auto }
+label:focus-within { outline:2px solid var(--violet) }
+input { border:0; background:none; min-width:0; flex:1; font-size:14px; outline:none }
+kbd { padding:0 6px; border:1px solid var(--line); background:white; border-radius:5px; font-size:13px }
+#menu { display:none }
+nav { flex:0 0 205px; border-right:1px solid var(--line); position:sticky; top:calc(var(--top) + 1px); height:calc(100vh - var(--top) - 1px); overflow:auto; padding:10px 22px 35px 0 }
+nav h3,small { font-size:11px; text-transform:uppercase; letter-spacing:1.5px; font-weight:750 }
+nav h3 { margin:24px 0 9px 12px; color:#646881 }
+nav a { color:var(--muted); font-size:14px; display:block; padding:5px 12px; border-radius:7px }
+nav a:hover,nav a[aria-current] { background:#f1eeff; color:var(--violet); text-decoration:none }
+nav a[aria-current] { font-weight:650 }
+main { flex:1; min-width:0; padding:36px 0 90px }
+[id] { scroll-margin-top:calc(var(--top) + 20px) }
+.hero { border-radius:22px; background:linear-gradient(105deg,#f6f5ff,#ece9ff); border:1px solid #e6e1ff; padding:4.6%; display:flex; align-items:center }
+.hero img { width:36%; margin-left:2%; min-width:0 }
+.hero p { margin:0; max-width:480px; font-size:17px }
+h1,h2,h3 { line-height:1.2; letter-spacing:-.035em }
+h1 { font-size:clamp(36px,3.65vw,54px); margin:12px 0 14px; letter-spacing:-.055em }
+h2 { font-size:31px; margin:9px 0 15px }
+h3 { font-size:20px; margin:26px 0 8px }
+small { color:var(--violet) }
+p { color:var(--muted); max-width:76ch; margin:10px 0 17px }
+.buttons { display:flex; gap:10px; margin-top:25px; flex-wrap:wrap }
+.buttons a { padding:10px 17px; font-size:14px; font-weight:650; background:white; color:var(--ink); border:1px solid #dcd9ef; border-radius:9px }
+.buttons .primary { color:white; background:var(--violet); border-color:var(--violet) }
+section:not(.hero),footer { margin-top:46px; padding-top:30px; border-top:1px solid var(--line) }
+#dependency { margin-top:36px; padding-top:0; border:0 }
+code,samp { font: .91em/1.6 ui-monospace,Consolas,monospace }
+p code { background:#f1f2f8; color:#423971; padding:2px 4px; border-radius:4px; overflow-wrap:anywhere }
+pre,.tabs { background:#1d2037; color:#f4f3ff; margin:0 }
+pre { padding:20px 78px 20px 21px; white-space:pre-wrap; overflow-wrap:anywhere; position:relative; border-radius:12px; font-size:15px }
+.tabs { padding-left:12px; border-radius:12px 12px 0 0; border-bottom:1px solid #393c52 }
+.tabs button { color:#bdc0d5; font-size:14px; padding:12px }
+.tabs [aria-pressed=true] { color:white; border-bottom:2px solid #b19aff }
+.snippet pre { color:#d4cbff; border-radius:0 0 12px 12px }
+pre button { font:500 12px system-ui; position:absolute; top:14px; right:12px; padding:6px 9px; border:1px solid #ffffff45; border-radius:6px }
+pre button:hover { background:#ffffff24 }
+table { border-collapse:collapse; width:100%; text-align:left; font-size:14px }
+th,td { border-bottom:1px solid var(--line); padding:10px }
+th { background:#f7f7fc }
+summary { font-weight:600; color:var(--violet) }
+#results { font-weight:600; margin-top:20px }
+.group { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+.group h2 { grid-column:1/-1; margin:0 0 5px }
+article { border:1px solid var(--line); padding:20px; border-radius:14px; overflow-wrap:anywhere }
+article:target { border-color:var(--violet) }
+article h3 { margin:0; font:600 18px/1.6 monospace; letter-spacing:0 }
+b { font:600 11px system-ui; padding:4px 7px; background:#f0eeff; border-radius:5px; color:var(--violet); vertical-align:middle; margin-right:3px }
+.source { background:#fff2db; color:#884506 }
+article p { font-size:15px }
+article pre { padding:13px 68px 13px 14px; font-size:14px; border-radius:8px }
+article button { top:9px; right:8px }
+.output,.aliases { font-size:13px; margin-top:11px; color:var(--muted) }
+samp { color:#096750; background:#e6f7f1; padding:3px 6px; border-radius:5px; font-weight:bold }
+footer { font-size:14px }
+@media(max-width:1050px) { .hero img { width:26% } .group { grid-template-columns:1fr } }
+@media(max-width:850px) {
+  #menu { display:block; font-size:14px }
+  .bar { gap:10px }
+  nav { display:none; position:fixed; left:0; width:260px; padding-left:14px; background:white; z-index:4; box-shadow:10px 10px 24px #18173116 }
+  nav.open { display:block }
+  .hero img { width:32% }
+  main { padding-top:20px }
+}
+@media(max-width:620px) {
+  :root { --top:104px }
+  .bar { flex-wrap:wrap; align-content:center; gap:8px }
+  .logo { font-size:19px }
+  .github { margin-left:auto; font-size:14px }
+  label { order:4; width:100%; padding:5px 10px }
+  .hero { padding:24px 18px }
+  .hero img,kbd { display:none }
+  h1 { font-size:32px }
+  h2 { font-size:26px }
+  .hero p { font-size:16px }
+  .buttons a { font-size:13px; padding:9px }
+  table { font-size:12px }
+  th,td { padding:6px 3px }
+  article { padding:14px }
+  pre { padding:48px 14px 14px; font-size:14px }
+  pre button { top:9px }
+}
+.archive { width:min(92%,900px); margin:auto }
+.archive details { padding:16px 0; border-bottom:1px solid var(--line) }
+.archive pre { margin-top:12px; padding:18px }
+@media(max-width:620px) { .archive { padding-top:32px } }
+details[open] summary { margin-bottom:12px }
+header .bar > a:not(.logo) { font-size:14px }

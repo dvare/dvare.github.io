@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 260" fill="none">
+ <defs>
+  <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#bbb1fc"/></pattern>
+  <linearGradient id="purple" x2="0.8" y2="1"><stop stop-color="#a58aff"/><stop offset="1" stop-color="#5231d2"/></linearGradient>
+  <g id="tile"><path d="M-79 0v12q0 4 6 8l65 36q8 4 16 0l65-36q6-4 6-8V0" fill="#5031c5"/><path d="M-74-7l66-37q8-4 16 0L74-7q10 6 0 13L8 43q-8 4-16 0L-74 6q-10-7 0-13" fill="url(#purple)" stroke="#cfc3ff"/></g>
+ </defs>
+ <rect width="340" height="260" fill="url(#grid)" opacity=".65"/>
+ <g stroke="#9482e7" stroke-width="2"><path d="M12 99l78 45 82-47 104 60 44-25M40 209l92-54M194 94l93-54M167 210l62 36 68-40"/>
+ <g fill="white"><circle cx="12" cy="99" r="5"/><circle cx="40" cy="209" r="5"/><circle cx="287" cy="40" r="5"/><circle cx="297" cy="206" r="5"/><circle cx="320" cy="132" r="5"/></g></g>
+ <g transform="translate(162 170)"><use href="#tile" opacity=".35"/><use href="#tile" y="-33" opacity=".65"/><use href="#tile" y="-66"/></g>
+ <path d="M146 91l-23 13 23 13m32-26 23 13-23 13m-10-31-12 36" stroke="white" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+ <circle cx="271" cy="89" r="20" fill="#127e70" stroke="white" stroke-width="4"/><path d="M263 89l6 6 10-12" stroke="white" stroke-width="3" stroke-linecap="round"/>
+</svg>
