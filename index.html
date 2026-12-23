@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dvare Framework · Java rule language and operation examples</title>
-<meta name="description" content="Run your first Dvare rule in Java and explore tested expressions for comparisons, dates, lists, aggregates and more.">
+<meta name="description" content="Run your first Dvare rule in Java and explore tested expressions for comparisons, dates, lists, aggregates and more. Learn to compile Java source in memory with Dynamic Loader.">
 <link rel="icon" href="img/favicon.ico">
 <link rel="stylesheet" href="css/docs.css">
 <script src="js/docs.js" defer></script>
@@ -26,6 +26,8 @@
 <a href="#data-types">Data types</a>
 <a href="#dvare-example">Use cases</a>
 <a href="#function-invocation">Custom functions</a>
+<h3>Tools</h3>
+<a href="#dynamic-loader">Dynamic Loader</a>
 <h3>Reference</h3>
 <a href="#type-operations">All operations</a>
 <a href="#comparison-operations">Comparison</a>
@@ -174,6 +176,50 @@ public class OrderFunctions {
         return a + b;
     }
 }</code></pre></details>
+</section>
+<section id="dynamic-loader">
+<h2>Dynamic Loader</h2>
+<p>Compile Java source at runtime and call the resulting classes in the same application. <a href="https://github.com/dvare/dynamic-loader">Dynamic Loader</a> accepts source strings and <code>.java</code> files. Use <code>addClasspath(URL)</code> to make a supporting JAR available to the compiler and class loader.</p>
+<h3>Install</h3>
+<p>Add <a href="https://central.sonatype.com/artifact/org.dvare/dynamic-loader/3.2">Dynamic Loader 3.2</a> to your Maven project. Run the example with JDK 21 so the Java compiler is available. For Java 25, use the current source build.</p>
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.dvare&lt;/groupId&gt;
+    &lt;artifactId&gt;dynamic-loader&lt;/artifactId&gt;
+    &lt;version&gt;3.2&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+<details><summary>Build from source for Java 25</summary>
+<p>Use JDK 25 to build and install the snapshot into your local Maven repository. Then set the dependency version to <code>3.3-SNAPSHOT</code>.</p>
+<pre><code>git clone https://github.com/dvare/dynamic-loader.git
+cd dynamic-loader
+mvn install</code></pre></details>
+<h3>Compile a source string</h3>
+<p>Save <a href="examples/dynamic-loader/CompileGreeting.java" download>CompileGreeting.java</a> in <code>src/main/java</code> and run its <code>main</code> method. <code>build()</code> returns the compiled classes by their fully qualified names. The example retrieves <code>example.Greeting</code> and calls its static method.</p>
+<pre><code>import java.util.Map;
+import org.dvare.dynamic.compiler.DynamicCompiler;
+
+public class CompileGreeting {
+    public static void main(String[] args) throws Exception {
+        String source = """
+                package example;
+
+                public class Greeting {
+                    public static String hello(String name) {
+                        return "Hello, ".concat(name).concat("!");
+                    }
+                }
+                """;
+
+        DynamicCompiler compiler = new DynamicCompiler();
+        compiler.addSource("example.Greeting", source);
+        Map&lt;String, Class&lt;?&gt;&gt; compiled = compiler.build();
+        Class&lt;?&gt; greeting = compiled.get("example.Greeting");
+
+        Object message = greeting.getMethod("hello", String.class).invoke(null, "Dvare");
+        System.out.println(message);
+    }
+}</code></pre>
+<div class="output">Output <samp>Hello, Dvare!</samp></div>
+<p>Use Java source you trust. The compiled code runs with your application's permissions.</p>
 </section>
 </div>
 <section id="type-operations">

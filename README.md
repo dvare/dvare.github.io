@@ -22,3 +22,13 @@ java -cp "$out:$CP" CheckExamples release
 For the source build, use the JAR from the pinned revision and its dependencies, recompile and run `CheckExamples source` instead. The checker reads the first code block and the sample result in each reference article. Run it only on trusted changes since expressions can invoke Java methods.
 
 Check the sidebar, search shortcut, copy buttons and installation tabs on both desktop and mobile before publishing.
+
+### Dynamic Loader example
+
+[CompileGreeting.java](examples/dynamic-loader/CompileGreeting.java) is independent of the rule examples. Set `LOADER_CP` to the Dynamic Loader JAR and its runtime dependencies. Run the example from the repository root with a JDK.
+
+```sh
+java -cp "$LOADER_CP" examples/dynamic-loader/CompileGreeting.java
+```
+
+The example prints `Hello, Dvare!`.
