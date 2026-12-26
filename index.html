@@ -178,6 +178,29 @@ ENDIF</code></pre>
 <tr><td><code>'std-102'</code></td><td>5</td><td>Standard dispatch</td></tr>
 <tr><td><code>'std-102'</code></td><td>4</td><td>Standard dispatch</td></tr></tbody></table>
 
+<h4 id="nested-if-assignment">Assign a variable inside a nested IF</h4>
+<p>The outer condition gates the review. When <code>1 = b</code>, the inner condition checks <code>c</code> and writes to the bound <code>status</code> field using <code>:=</code>. Each <code>IF</code> has its own <code>ENDIF</code>. If the outer condition is false, <code>status</code> keeps its initial value of <code>pending</code>.</p>
+<pre><code>IF 1 = b
+THEN
+    IF c = 1 THEN status := 'approved'
+    ELSE status := 'review'
+    ENDIF
+ENDIF</code></pre>
+<p>To record that the review was skipped, assign a fallback in the outer <code>ELSE</code>.</p>
+<pre><code>IF 1 = b
+THEN
+    IF c = 1 THEN status := 'approved'
+    ELSE status := 'review'
+    ENDIF
+ELSE status := 'skipped'
+ENDIF</code></pre>
+<table><thead><tr><th scope="col">b</th><th scope="col">c</th><th scope="col">Status without outer ELSE</th><th scope="col">Status with outer ELSE</th></tr></thead>
+<tbody><tr><td>1</td><td>1</td><td>approved</td><td>approved</td></tr>
+<tr><td>1</td><td>0</td><td>review</td><td>review</td></tr>
+<tr><td>0</td><td>1</td><td>pending</td><td>skipped</td></tr>
+<tr><td>0</td><td>0</td><td>pending</td><td>skipped</td></tr></tbody></table>
+<p>In Java, compile the rule for the input model, then call <code>rules.getEvaluator().aggregate(rule, review)</code> and read <code>review.status</code>.</p>
+
 <h4>Build shipping labels from a batch</h4>
 <p>Trim, uppercase and replace spaces with hyphens before filtering for the <code>SHIP-</code> prefix. Then remove duplicate labels and sort them. For <code>[' ship b ', 'ship-a', 'SHIP-B', ' hold-c ']</code>, the result is <samp>[SHIP-A, SHIP-B]</samp>.</p>
 <pre><code>code -&gt; map(let item:StringType -&gt; trim() -&gt; toUpperCase() -&gt; replace(' ', '-'))

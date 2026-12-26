@@ -23,6 +23,25 @@ public class OrderWorkflows {
             ENDIF
             """;
 
+    public static final String ASSIGN_REVIEW_STATUS = """
+            IF 1 = b
+            THEN
+                IF c = 1 THEN status := 'approved'
+                ELSE status := 'review'
+                ENDIF
+            ENDIF
+            """;
+
+    public static final String ASSIGN_REVIEW_STATUS_WITH_FALLBACK = """
+            IF 1 = b
+            THEN
+                IF c = 1 THEN status := 'approved'
+                ELSE status := 'review'
+                ENDIF
+            ELSE status := 'skipped'
+            ENDIF
+            """;
+
     public static final String SHIPPING_LABELS = """
             code -> map(let item:StringType -> trim() -> toUpperCase() -> replace(' ', '-'))
                  -> filter(let item:StringType -> startsWith('SHIP-'))
@@ -68,6 +87,9 @@ public class OrderWorkflows {
             System.out.println(rules.getEvaluator().evaluate(dispatch, order));
         }
 
+        printReviewStatuses(rules, ASSIGN_REVIEW_STATUS);
+        printReviewStatuses(rules, ASSIGN_REVIEW_STATUS_WITH_FALLBACK);
+
         List<Order> batch = List.of(new Order(" ship b ", 6), new Order("ship-a", 4),
                 new Order("SHIP-B", 0), new Order(" hold-c ", -3));
         List<?> labels = (List<?>) evaluateBatch(rules, SHIPPING_LABELS, batch);
@@ -77,6 +99,15 @@ public class OrderWorkflows {
         System.out.println(rules.evaluate(MANIFEST_COUNT, manifest));
         System.out.println(evaluateBatch(rules, REORDER_DECISION, batch));
         System.out.println(evaluateBatch(rules, REORDER_DECISION, List.of(new Order("ship-a", 4))));
+    }
+
+    private static void printReviewStatuses(RuleConfiguration rules, String expression) throws Exception {
+        RuleBinding rule = rules.compile(expression, Review.class);
+        for (Review review : List.of(new Review(1, 1), new Review(1, 0),
+                new Review(0, 1), new Review(0, 0))) {
+            rules.getEvaluator().aggregate(rule, review);
+            System.out.printf("b=%d, c=%d: %s%n", review.b, review.c, review.status);
+        }
     }
 
     private static Object evaluateBatch(RuleConfiguration rules, String rule, List<Order> orders)
@@ -91,6 +122,17 @@ public class OrderWorkflows {
 
         public Manifest(List<String> labels) {
             this.labels = labels.toArray(String[]::new);
+        }
+    }
+
+    public static class Review {
+        public final int b;
+        public final int c;
+        public String status = "pending";
+
+        public Review(int b, int c) {
+            this.b = b;
+            this.c = c;
         }
     }
 }
