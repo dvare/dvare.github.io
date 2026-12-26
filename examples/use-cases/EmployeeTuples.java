@@ -23,6 +23,8 @@ public class EmployeeTuples {
         print(rules, data, eligible + " -> first() -> get('name')");
         print(rules, data, eligible + " -> last() -> get('name')");
         print(rules, data, eligible + " -> getItem(2) -> get('salary')");
+        print(rules, data, eligible + " -> keys()");
+        print(rules, data, eligible + " -> select(salary)");
         print(rules, data, eligible + " -> select(salary) -> sum()");
         print(rules, data, """
                 def tmp.employees:TupleListType := %s;
