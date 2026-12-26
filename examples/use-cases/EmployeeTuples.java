@@ -22,7 +22,8 @@ public class EmployeeTuples {
                 """;
         print(rules, data, eligible + " -> first() -> get('name')");
         print(rules, data, eligible + " -> last() -> get('name')");
-        print(rules, data, eligible + " -> getItem(2) -> get('salary')");
+        print(rules, data, eligible + " -> getRow(2) -> get('salary')");
+        print(rules, data, "TupleList(id, name) -> hasRow(toTuple(id, name))");
         print(rules, data, eligible + " -> keys()");
         print(rules, data, eligible + " -> select(salary)");
         print(rules, data, eligible + " -> select(salary) -> sum()");
