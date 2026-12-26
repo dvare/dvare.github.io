@@ -143,6 +143,83 @@ Order.run("units -&gt; sum()", true);          // 7</code></pre>
 <pre><code>code = {A1.*}</code></pre>
 <h3>Summarize a batch</h3><p>Sort the quantities before taking the <a href="#median">median</a>. The sorted sequence is 1, 3, 3 and the middle quantity is 3. The integer <a href="#mean">mean</a> truncates 7 divided by 3 to 2.</p>
 <pre><code>units -&gt; sort() -&gt; median()</code></pre>
+<h3 id="order-workflows">Business workflows with orders</h3>
+<p>Run these examples with <a href="examples/use-cases/OrderWorkflows.java" download>OrderWorkflows.java</a>. Use JDK 17 or later and the <a href="https://github.com/dvare/dvare-framework/tree/c24fe77a2fe1678baefc63722cb93505ffe95582">tested framework source build</a>, which includes <code>isBlank()</code>, <code>toUpperCase()</code> and <code>distinct()</code>. Set <code>CP</code> to the framework JAR and its runtime dependencies.</p>
+<pre><code>java -cp "$CP" examples/use-cases/OrderWorkflows.java</code></pre>
+
+<h4>Route one order</h4>
+<p>Send missing codes, nonpositive quantities, and codes ending in <code>-HOLD</code> for manual review. Trim and uppercase the code before checking for the VIP prefix. A VIP order needs at least five units to qualify for priority.</p>
+<pre><code>IF code -&gt; isBlank() or units &lt;= 0
+    or code -&gt; trim() -&gt; toUpperCase() -&gt; endsWith('-HOLD') THEN 'Manual review'
+ELSE IF code -&gt; trim() -&gt; toUpperCase() -&gt; startsWith('VIP-') and units &gt;= 5
+THEN 'Priority'
+ELSE 'Standard'
+ENDIF</code></pre>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Units</th><th scope="col">Route</th></tr></thead>
+<tbody><tr><td><code>' vip-101 '</code></td><td>5</td><td>Priority</td></tr>
+<tr><td><code>'std-102'</code></td><td>3</td><td>Standard</td></tr>
+<tr><td><code>null</code></td><td>2</td><td>Manual review</td></tr>
+<tr><td><code>'VIP-103'</code></td><td>0</td><td>Manual review</td></tr>
+<tr><td><code>'VIP-103-HOLD'</code></td><td>5</td><td>Manual review</td></tr></tbody></table>
+
+<h4 id="nested-if">Choose a dispatch method with a nested IF</h4>
+<p>The outer <code>IF</code> checks for a VIP code. Only VIP orders reach the inner <code>IF</code>, which chooses scheduled dispatch below five units, express dispatch from five through nine, and bulk dispatch at ten or more. Close the inner condition with its own <code>ENDIF</code> before writing the outer <code>ELSE</code>.</p>
+<pre><code>IF code -&gt; trim() -&gt; toUpperCase() -&gt; startsWith('VIP-') THEN
+    IF units between [5,9] THEN 'Express dispatch'
+    ELSE IF units &gt;= 10 THEN 'Bulk dispatch'
+    ELSE 'Scheduled dispatch'
+    ENDIF
+ELSE 'Standard dispatch'
+ENDIF</code></pre>
+<table><thead><tr><th scope="col">Code</th><th scope="col">Units</th><th scope="col">Dispatch</th></tr></thead>
+<tbody><tr><td><code>' vip-101 '</code></td><td>5</td><td>Express dispatch</td></tr>
+<tr><td><code>' vip-101 '</code></td><td>4</td><td>Scheduled dispatch</td></tr>
+<tr><td><code>'vip-104'</code></td><td>10</td><td>Bulk dispatch</td></tr>
+<tr><td><code>'std-102'</code></td><td>5</td><td>Standard dispatch</td></tr>
+<tr><td><code>'std-102'</code></td><td>4</td><td>Standard dispatch</td></tr></tbody></table>
+
+<h4 id="nested-if-assignment">Assign a variable inside a nested IF</h4>
+<p>The outer condition gates the review. When <code>1 = b</code>, the inner condition checks <code>c</code> and writes to the bound <code>status</code> field using <code>:=</code>. Each <code>IF</code> has its own <code>ENDIF</code>. If the outer condition is false, <code>status</code> keeps its initial value of <code>pending</code>.</p>
+<pre><code>IF 1 = b
+THEN
+    IF c = 1 THEN status := 'approved'
+    ELSE status := 'review'
+    ENDIF
+ENDIF</code></pre>
+<p>To record that the review was skipped, assign a fallback in the outer <code>ELSE</code>.</p>
+<pre><code>IF 1 = b
+THEN
+    IF c = 1 THEN status := 'approved'
+    ELSE status := 'review'
+    ENDIF
+ELSE status := 'skipped'
+ENDIF</code></pre>
+<table><thead><tr><th scope="col">b</th><th scope="col">c</th><th scope="col">Status without outer ELSE</th><th scope="col">Status with outer ELSE</th></tr></thead>
+<tbody><tr><td>1</td><td>1</td><td>approved</td><td>approved</td></tr>
+<tr><td>1</td><td>0</td><td>review</td><td>review</td></tr>
+<tr><td>0</td><td>1</td><td>pending</td><td>skipped</td></tr>
+<tr><td>0</td><td>0</td><td>pending</td><td>skipped</td></tr></tbody></table>
+<p>In Java, compile the rule for the input model, then call <code>rules.getEvaluator().aggregate(rule, review)</code> and read <code>review.status</code>.</p>
+
+<h4>Build shipping labels from a batch</h4>
+<p>Trim, uppercase and replace spaces with hyphens before filtering for the <code>SHIP-</code> prefix. Then remove duplicate labels and sort them. For <code>[' ship b ', 'ship-a', 'SHIP-B', ' hold-c ']</code>, the result is <samp>[SHIP-A, SHIP-B]</samp>.</p>
+<pre><code>code -&gt; map(let item:StringType -&gt; trim() -&gt; toUpperCase() -&gt; replace(' ', '-'))
+     -&gt; filter(let item:StringType -&gt; startsWith('SHIP-'))
+     -&gt; distinct() -&gt; sort()</code></pre>
+
+<h4>Summarize the shipping manifest</h4>
+<p>Pass the shipping labels to a Java object with a <code>String[] labels</code> field. Show the first sorted label if there is one, then format the label count. For <code>['SHIP-A', 'SHIP-B']</code>, the rules return <samp>First label: SHIP-A</samp> and <samp>Label count: 2.</samp>. An empty list gives <samp>No labels</samp> and <samp>Label count: 0.</samp>.</p>
+<pre><code>IF labels -&gt; isEmpty() THEN 'No labels'
+ELSE (labels -&gt; first() -&gt; prepend('First label: '))
+ENDIF</code></pre>
+<pre><code>labels -&gt; size() -&gt; toString() -&gt; prepend('Label count: ') -&gt; append('.')</code></pre>
+
+<h4>Decide whether to reorder</h4>
+<p>Sum positive quantities and reorder at 10 units. With <code>[6, 4, 0, -3]</code>, the sum is 10 and the rule returns <samp>Reorder</samp>. With <code>[4]</code>, it returns <samp>Stock sufficient</samp>.</p>
+<pre><code>IF units -&gt; filter(let qty:IntegerType &gt; 0) -&gt; sum() &gt;= 10
+THEN 'Reorder'
+ELSE 'Stock sufficient'
+ENDIF</code></pre>
 </section>
 <section id="function-invocation">
 <small>06 / Optional</small>
