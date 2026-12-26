@@ -25,6 +25,7 @@
 <a href="#class-mapping">Class mapping</a>
 <a href="#data-types">Data types</a>
 <a href="#dvare-example">Use cases</a>
+<a href="#named-tuples">Named tuples</a>
 <a href="#function-invocation">Custom functions</a>
 <h3>Tools</h3>
 <a href="#dynamic-loader">Dynamic Loader</a>
@@ -176,6 +177,27 @@ public class OrderFunctions {
         return a + b;
     }
 }</code></pre></details>
+</section>
+<section id="named-tuples">
+<h2>Filter and sort named tuples</h2>
+<p><b>Source build</b> Run <a href="examples/use-cases/EmployeeTuples.java" download>EmployeeTuples.java</a> with the <a href="https://github.com/dvare/dvare-framework/tree/3d96a830473355a8ccd5bf7dab95d45b2db146e2">tested framework source build</a>. Set <code>CP</code> to the framework JAR and its runtime dependencies.</p>
+<pre><code>java -cp "$CP" examples/use-cases/EmployeeTuples.java</code></pre>
+<p><code>TupleList</code> creates one row per input record. Variable names become field names. Use <code>AS</code> to name calculated fields or distinguish fields with the same name.</p>
+<pre><code>TupleList(id, name, salary, department, active, salary * 12 AS annualSalary)
+    -&gt; filter(department = 'IT' and active = true)
+    -&gt; sort(annualSalary DESC, name ASC)</code></pre>
+<p>The example sorts Ahmed before Hammad. <code>first()</code>, <code>last()</code>, and the one-based <code>getItem(2)</code> return complete rows. Empty or out-of-range results return <code>null</code>. Use <code>get('salary')</code> on a single row or <code>select(salary)</code> to collect salaries across the list.</p>
+<table>
+<thead><tr><th scope="col">Add to the rule</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><td><code>-&gt; first() -&gt; get('name')</code></td><td>Ahmed</td></tr>
+<tr><td><code>-&gt; last() -&gt; get('name')</code></td><td>Hammad</td></tr>
+<tr><td><code>-&gt; getItem(2) -&gt; get('salary')</code></td><td>8000</td></tr>
+<tr><td><code>-&gt; select(salary) -&gt; sum()</code></td><td>17500</td></tr>
+</tbody>
+</table>
+<p><code>select(name, salary)</code> keeps both fields in a new tuple list. Use <code>toTuple(id, name)</code> to create a single row. You can also assign a list to a <code>TupleListType</code> variable, assign one row to a <code>TupleType</code> variable, and read a field with <code>tmp.employee.salary</code>.</p>
+<p>Sorting defaults to ascending. With no arguments, <code>sort()</code> uses the first tuple field. Each additional criterion breaks ties from the preceding criterion. Null keys sort last in either direction. For a list of numbers, use <code>sort(DESC)</code> to reverse the order.</p>
 </section>
 <section id="dynamic-loader">
 <h2>Dynamic Loader</h2>
