@@ -25,10 +25,14 @@ public class CheckExamples {
         while (articles.find()) {
             String id = articles.group(1);
             String article = articles.group(2);
-            if (id.equals("join") || (release && article.contains("Source build"))) {
+            if (!article.contains("class=\"example-input\"><strong>Input</strong>")
+                    || !article.contains("class=\"output\"><strong>Output</strong>")) {
+                throw new AssertionError(id + " needs a visible input and output");
+            }
+            if (release && article.contains("Source build")) {
                 continue;
             }
-            String expression = text(article, "code");
+            String expression = text(article.substring(article.indexOf("<pre>")), "code");
             String expected = text(article, "samp");
             if (expected.equals("Current date")) {
                 expected = LocalDate.now().toString();
@@ -42,7 +46,7 @@ public class CheckExamples {
             }
             checked++;
         }
-        if (checked != (release ? 82 : 91)) {
+        if (checked != (release ? 82 : 92)) {
             throw new AssertionError("Unexpected example count " + checked);
         }
         System.out.println(checked + " examples passed");
