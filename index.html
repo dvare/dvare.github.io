@@ -42,8 +42,7 @@
 <a href="#lists">Lists</a>
 <a href="#statistics">Statistics</a>
 <a href="#matching">Matching</a>
-<a href="#for-all">For All</a>
-<a href="#for-each">For Each</a>
+<a href="#tuples">Tuples</a>
 <a href="#pairs-and-triples">Pairs and triples</a>
 
 <h3>Java samples</h3>
@@ -292,7 +291,7 @@ mvn install</code></pre></details>
 </section>
 <section id="named-tuples">
 <h2>Filter and sort named tuples</h2>
-<p><b>Source build</b> Run <a href="examples/use-cases/EmployeeTuples.java" download>EmployeeTuples.java</a> with the <a href="https://github.com/dvare/dvare-framework/tree/3587fe6bc362b0f4fc07aecebb3e26592c545f46">tested framework source build</a>. Set <code>CP</code> to the framework JAR and its runtime dependencies.</p>
+<p><b>Source build</b> Run <a href="examples/use-cases/EmployeeTuples.java" download>EmployeeTuples.java</a> with the <a href="https://github.com/dvare/dvare-framework/tree/b7dee485d1297c5c1935600357f862ed2344b8be">tested framework source build</a>. Set <code>CP</code> to the framework JAR and its runtime dependencies.</p>
 <pre><code>java -cp "$CP" examples/use-cases/EmployeeTuples.java</code></pre>
 <p><code>TupleList</code> creates one row per input record. Variable names become field names. Use <code>AS</code> to name calculated fields or distinguish fields with the same name.</p>
 <pre><code>TupleList(id, name, salary, department, active, salary * 12 AS annualSalary)
@@ -393,11 +392,12 @@ public class CompileDiagnostics {
 </div>
 <section id="type-operations">
 <small>Language reference</small><h2>Operation examples</h2>
-<p>Run expressions with <a href="examples/Order.java">Order.java</a>. Only <a href="#function">fun</a> needs the separate <a href="#function-invocation">function example</a>. Results use the <a href="#data-types">sample orders</a>. Each <b>Source build</b> example requires the <a href="https://github.com/dvare/dvare-framework/tree/3587fe6bc362b0f4fc07aecebb3e26592c545f46">tested source revision</a> for the syntax shown. The other examples in this reference work on 3.0.</p>
-<details><summary>How to use the source build</summary><p>Install Git, Maven and JDK 21. Run these commands, then change the dependency version in your application to <code>3.1-SNAPSHOT</code>.</p>
+<p>Run expressions with <a href="examples/Order.java">Order.java</a>. Only <a href="#function">fun</a> needs the separate <a href="#function-invocation">function example</a>. Results use the <a href="#data-types">sample orders</a>. Each <b>Source build</b> example requires the <a href="https://github.com/dvare/dvare-framework/tree/b7dee485d1297c5c1935600357f862ed2344b8be">tested source revision</a> for the syntax shown. The other examples in this reference work on 3.0.</p>
+<details><summary>How to use the source build</summary><p>Install Git, Maven and JDK 21. Run these commands, then change the dependency version in your application to <code>4.0-SNAPSHOT</code>.</p>
 <pre><code>git clone https://github.com/dvare/dvare-framework.git
 cd dvare-framework
-git checkout 3587fe6
+git fetch origin pull/83/head
+git checkout b7dee485d1297c5c1935600357f862ed2344b8be
 mvn install</code></pre></details>
 </section>
 <div id="results" role="status"></div>
@@ -1092,7 +1092,7 @@ mvn install</code></pre></details>
 <section class="group" id="matching"><h2>Matching</h2>
 <article id="match">
 <h3><a href="#match">Match required values <code>match</code></a> <b>Batch</b></h3>
-<p>Require the listed codes to occur.</p>
+<p>Check that every required code occurs. With two arguments, <code>match</code> behaves like <code>combExists</code>.</p>
 <div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56']</code></div>
 <div class="example-label">Rule</div>
 <pre><code>match(code, ['A12','B34'])</code></pre>
@@ -1101,7 +1101,7 @@ mvn install</code></pre></details>
 </article>
 <article id="inside-comb">
 <h3><a href="#inside-comb">Check allowed values <code>insideComb</code></a> <b>Batch</b></h3>
-<p>Allow only the listed codes.</p>
+<p>Every input code must be on the allowed list. Some allowed codes may be absent.</p>
 <div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56']</code></div>
 <div class="example-label">Rule</div>
 <pre><code>insideComb(code, ['A12','B34','C56'])</code></pre>
@@ -1110,7 +1110,7 @@ mvn install</code></pre></details>
 </article>
 <article id="comb-exists">
 <h3><a href="#comb-exists">Check required combination <code>combExists</code></a> <b>Batch</b></h3>
-<p>Require every specified code.</p>
+<p>Every required code must occur in the input. Extra codes are allowed.</p>
 <div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56']</code></div>
 <div class="example-label">Rule</div>
 <pre><code>combExists(code, ['A12','B34'])</code></pre>
@@ -1119,34 +1119,83 @@ mvn install</code></pre></details>
 </article>
 <article id="both-inside-exists-comb">
 <h3><a href="#both-inside-exists-comb">Check both combinations <code>insideExistsComb</code></a> <b>Batch</b></h3>
-<p>Check coverage in both directions.</p>
+<p>Require the same distinct codes on both sides. Order and duplicates do not affect the result.</p>
 <div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56']</code></div>
 <div class="example-label">Rule</div>
 <pre><code>insideExistsComb(code, ['A12','B34','C56'])</code></pre>
 <div class="output"><strong>Output</strong> <samp>true</samp></div>
 <div class="aliases">Tokens <code>InsideExistsComb</code></div>
 </article>
-</section>
-<section class="group" id="for-all"><h2>For All</h2>
-<article id="forall">
-<h3><a href="#forall">Require every row to match <code>forAll … endForAll</code></a> <b>Batch</b></h3>
-<p>Require a positive quantity on every row.</p>
-<div class="example-input"><strong>Input</strong> <code>Rows with units [3, 1, 3]</code></div>
+<article id="all-match">
+<h3><a href="#all-match">Check every row <code>allMatch … endAllMatch</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<p>Check whether every quantity is positive. The first false result ends the check. An empty batch returns true.</p>
+<div class="example-input"><strong>Input</strong> <code>units = [3, 1, 3]</code></div>
 <div class="example-label">Rule</div>
-<pre><code>forAll self row | row.units &gt; 0 endForAll</code></pre>
+<pre><code>allMatch row | row.units &gt; 0 endAllMatch</code></pre>
 <div class="output"><strong>Output</strong> <samp>true</samp></div>
-<div class="aliases">Tokens <code>forAll · ForAll · endForAll · EndForAll</code></div>
+</article>
+<article id="collect">
+<h3><a href="#collect">Collect row results <code>collect … endCollect</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<p>Read the digits from each code in input order. Null results are skipped. An empty batch returns an empty list.</p>
+<div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56']</code></div>
+<div class="example-label">Rule</div>
+<pre><code>collect row | row.code -&gt; substring(2,2) endCollect</code></pre>
+<div class="output"><strong>Output</strong> <samp>[12, 34, 56]</samp></div>
 </article>
 </section>
-<section class="group" id="for-each"><h2>For Each</h2>
-<article id="foreach">
-<h3><a href="#foreach">Evaluate each row <code>forEach … endForEach</code></a> <b>Batch</b></h3>
-<p>Extract digits from each row.</p>
-<div class="example-input"><strong>Input</strong> <code>Rows with codes ['A12', 'B34', 'C56']</code></div>
+<section class="group" id="tuples"><h2>Tuples</h2>
+<article id="tuple-type">
+<h3><a href="#tuple-type">Create a named row <code>TupleType</code></a> <b class="source">Source build</b></h3>
+<p>Use <code>toTuple</code> to store a single row. Read its fields by name.</p>
+<div class="example-input"><strong>Input</strong> <code>code = 'A12', units = 3</code></div>
 <div class="example-label">Rule</div>
-<pre><code>forEach self row | row.code -&gt; substring(2,2) endForEach</code></pre>
-<div class="output"><strong>Output</strong> <samp>[12, 34, 56]</samp></div>
-<div class="aliases">Tokens <code>forEach · ForEach · endForEach · EndForEach</code></div>
+<pre><code>def tmp.order:TupleType := toTuple(code, units);
+tmp.order -&gt; get('code')</code></pre>
+<div class="output"><strong>Output</strong> <samp>'A12'</samp></div>
+</article>
+<article id="tuple-list-type">
+<h3><a href="#tuple-list-type">Build a list of rows <code>TupleListType</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<p><code>TupleList</code> creates one row per order. Read the quantity on the second row using a one-based index.</p>
+<div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56'], units = [3, 1, 3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>def tmp.orders:TupleListType := TupleList(code, units);
+tmp.orders -&gt; getRow(2) -&gt; get('units')</code></pre>
+<div class="output"><strong>Output</strong> <samp>1</samp></div>
+</article>
+<article id="select">
+<h3><a href="#select">Select one column <code>select</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<p>One field returns a list of values in row order. Repeated values are kept.</p>
+<div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56'], units = [3, 1, 3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>TupleList(code, units) -&gt; select(units)</code></pre>
+<div class="output"><strong>Output</strong> <samp>[3, 1, 3]</samp></div>
+</article>
+<article id="select-fields">
+<h3><a href="#select-fields">Select multiple fields <code>select</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<p>Two or more fields return a new tuple list. Here <code>code</code> becomes the last field, so <code>values()</code> returns the codes.</p>
+<div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56'], units = [3, 1, 3], price = [2.5, 4.0, 1.5]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>TupleList(code, units, price)
+    -&gt; select(units, code) -&gt; values()</code></pre>
+<div class="output"><strong>Output</strong> <samp>[A12, B34, C56]</samp></div>
+</article>
+<article id="tuple-match">
+<h3><a href="#tuple-match">Check tuple rows <code>allMatch</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<p>Use the list name before the row alias to check an assigned tuple list.</p>
+<div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56'], units = [3, 1, 3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>def tmp.orders:TupleListType := TupleList(code, units);
+allMatch tmp.orders row | row.units &gt; 0 endAllMatch</code></pre>
+<div class="output"><strong>Output</strong> <samp>true</samp></div>
+</article>
+<article id="tuple-collect">
+<h3><a href="#tuple-collect">Compute a value per tuple <code>collect</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<p>Double each quantity without changing the stored rows.</p>
+<div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56'], units = [3, 1, 3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>def tmp.orders:TupleListType := TupleList(code, units);
+collect tmp.orders row | row.units * 2 endCollect</code></pre>
+<div class="output"><strong>Output</strong> <samp>[6, 2, 6]</samp></div>
 </article>
 </section>
 <section class="group" id="pairs-and-triples"><h2>Pairs and triples</h2>
