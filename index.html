@@ -26,8 +26,10 @@
 <a href="#data-types">Data types</a>
 <a href="#dvare-example">Use cases</a>
 <a href="#function-invocation">Custom functions</a>
+<a href="#value-operations">Null, text and decimals</a>
 <h3>Tools</h3>
 <a href="#dynamic-loader">Dynamic Loader</a>
+<a href="#diagnostics">Compiler diagnostics</a>
 <h3>Reference</h3>
 <a href="#type-operations">All operations</a>
 <a href="#comparison-operations">Comparison</a>
@@ -177,6 +179,37 @@ public class OrderFunctions {
     }
 }</code></pre></details>
 </section>
+<section id="value-operations" data-guide>
+<h2>Null, text and decimal operations</h2>
+<p><b>Preview</b> Build <a href="https://github.com/dvare/dvare-framework/pull/74">dvare-framework #74</a> with JDK 21 and Maven. Set the dependency version in your application to <code>3.1-SNAPSHOT</code>.</p>
+<details><summary>Install this preview locally</summary>
+<pre><code>git clone https://github.com/dvare/dvare-framework.git
+cd dvare-framework
+git fetch origin pull/74/head
+git checkout --detach FETCH_HEAD
+mvn install</code></pre></details>
+<p>Run <a href="examples/preview/ValueRules.java" download>ValueRules.java</a> to try every rule below. Its order has a null <code>code</code> and two <code>BigDecimal</code> fields, <code>price</code> (0.10) and <code>tax</code> (0.20).</p>
+<table><thead><tr><th>Rule</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code>code -&gt; isNull()</code></td><td><samp>true</samp></td></tr>
+<tr><td><code>code -&gt; coalesce('unknown')</code></td><td><samp>unknown</samp></td></tr>
+<tr><td><code>'  ' -&gt; isBlank()</code></td><td><samp>true</samp></td></tr>
+<tr><td><code>'AbC' -&gt; toUpperCase()</code></td><td><samp>ABC</samp></td></tr>
+<tr><td><code>'AbC' -&gt; toLowerCase()</code></td><td><samp>abc</samp></td></tr>
+<tr><td><code>'a.b' -&gt; replace('.', '-')</code></td><td><samp>a-b</samp></td></tr>
+<tr><td><code>'a.b.' -&gt; split('.')</code></td><td><samp>[a, b, ]</samp></td></tr>
+<tr><td><code>price + tax</code></td><td><samp>0.30</samp></td></tr>
+<tr><td><code>price &lt; tax</code></td><td><samp>true</samp></td></tr>
+<tr><td><code>price = '0.100' -&gt; toDecimal()</code></td><td><samp>true</samp></td></tr>
+<tr><td><code>'1.005' -&gt; toDecimal() -&gt; round(2)</code></td><td><samp>1.01</samp></td></tr>
+<tr><td><code>-5 -&gt; abs()</code></td><td><samp>5</samp></td></tr>
+</tbody></table>
+<h3>Missing and empty values</h3>
+<p><code>coalesce</code> evaluates the fallback only for null. An empty string stays empty. Use <code>isBlank</code> to match null, empty strings and whitespace. Both <code>replace</code> and <code>split</code> treat the separator literally. The final dot in the split example creates an empty third item.</p>
+<h3>Money and rounding</h3>
+<p>Map a Java <code>BigDecimal</code> field or use <code>DataType.DecimalType</code> in a type binding. For constants, convert a quoted string with <code>toDecimal()</code> to avoid floating-point rounding. Use decimal operands on both sides of arithmetic and comparisons.</p>
+<p>Addition, subtraction and multiplication preserve precision. Division uses DECIMAL128 and fails on zero. Equality ignores differences in scale. Use <code>round(2)</code> for two decimal places with HALF_UP rounding.</p>
+</section>
 <section id="dynamic-loader">
 <h2>Dynamic Loader</h2>
 <p>Compile Java source at runtime and call the resulting classes in the same application. <a href="https://github.com/dvare/dynamic-loader">Dynamic Loader</a> accepts source strings and <code>.java</code> files. Use <code>addClasspath(URL)</code> to make a supporting JAR available to the compiler and class loader.</p>
@@ -221,10 +254,40 @@ public class CompileGreeting {
 <div class="output">Output <samp>Hello, Dvare!</samp></div>
 <p>Use Java source you trust. The compiled code runs with your application's permissions.</p>
 </section>
+<section id="diagnostics" data-guide>
+<h2>Compiler diagnostics</h2>
+<p><b>Preview</b> Build <a href="https://github.com/dvare/dynamic-loader/pull/129">dynamic-loader #129</a> with JDK 21 and Maven. Set the dependency version in your application to <code>3.3-SNAPSHOT</code>.</p>
+<details><summary>Install this preview locally</summary>
+<pre><code>git clone https://github.com/dvare/dynamic-loader.git
+cd dynamic-loader
+git fetch origin pull/129/head
+git checkout --detach FETCH_HEAD
+mvn install</code></pre></details>
+<p>Run <a href="examples/dynamic-loader/CompileDiagnostics.java" download>CompileDiagnostics.java</a> to see where a compilation fails. Line 2 is missing a value after the equals sign.</p>
+<pre><code>import org.dvare.dynamic.compiler.CompilerDiagnostic;
+import org.dvare.dynamic.compiler.DynamicCompiler;
+import org.dvare.dynamic.exceptions.DynamicCompilerException;
+
+public class CompileDiagnostics {
+    public static void main(String[] args) throws Exception {
+        try (DynamicCompiler compiler = new DynamicCompiler()) {
+            compiler.addSource("Broken", "public class Broken {\n    int value = ;\n}");
+            compiler.build();
+        } catch (DynamicCompilerException error) {
+            for (CompilerDiagnostic problem : error.getDiagnostics()) {
+                System.out.printf("%s %s:%d:%d %s%n", problem.kind(), problem.source(),
+                        problem.line(), problem.column(), problem.message());
+            }
+        }
+    }
+}</code></pre>
+<div class="output">Output <samp>ERROR /Broken.java:2:17 illegal start of expression</samp></div>
+<p>Use <code>problem.code()</code> for the compiler identifier. Message text can vary by JDK and locale. The exception keeps its diagnostics after a retry. <code>compiler.getDiagnostics()</code> returns diagnostics from the latest build, including warnings.</p>
+</section>
 </div>
 <section id="type-operations">
 <small>Language reference</small><h2>Operation examples</h2>
-<p>Run expressions with <a href="examples/Order.java">Order.java</a>. Only <a href="#function">fun</a> needs the separate <a href="#function-invocation">function example</a>. Results use the <a href="#data-types">sample orders</a>. Each <b>Source build</b> example requires the <a href="https://github.com/dvare/dvare-framework/tree/3ba70706494f6acb959f6a5eacd2e804aa4a5e31">tested source revision</a> for the syntax shown. All other Dvare expressions also work on 3.0.</p>
+<p>Run expressions with <a href="examples/Order.java">Order.java</a>. Only <a href="#function">fun</a> needs the separate <a href="#function-invocation">function example</a>. Results use the <a href="#data-types">sample orders</a>. Each <b>Source build</b> example requires the <a href="https://github.com/dvare/dvare-framework/tree/3ba70706494f6acb959f6a5eacd2e804aa4a5e31">tested source revision</a> for the syntax shown. The other examples in this reference work on 3.0.</p>
 <details><summary>How to use the source build</summary><p>Install Git, Maven and JDK 21. Run these commands, then change the dependency version in your application to <code>3.1-SNAPSHOT</code>.</p>
 <pre><code>git clone https://github.com/dvare/dvare-framework.git
 cd dvare-framework

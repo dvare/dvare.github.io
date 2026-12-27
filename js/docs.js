@@ -31,7 +31,11 @@ function filterExamples() {
         }
         group.hidden = !group.querySelector('article:not([hidden])');
     }
-    document.querySelector('#intro').hidden = !!query;
+    for (const section of document.querySelectorAll("#intro > section")) {
+        const matches = section.hasAttribute("data-guide") && section.textContent.toLowerCase().includes(query);
+        section.hidden = !!query && !matches;
+        if (query && matches) count++;
+    }
     document.querySelector('#results').textContent = query
         ? count ? count + ' matching entries' : 'No matches. Try “date”, “sum” or “substring”.'
         : '';
