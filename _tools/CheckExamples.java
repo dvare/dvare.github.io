@@ -46,7 +46,7 @@ public class CheckExamples {
             }
             checked++;
         }
-        if (checked != (release ? 82 : 92)) {
+        if (checked != (release ? 80 : 104)) {
             throw new AssertionError("Unexpected example count " + checked);
         }
         System.out.println(checked + " examples passed");
