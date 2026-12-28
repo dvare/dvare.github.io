@@ -33,6 +33,7 @@
 <a href="#diagnostics">Compiler diagnostics</a>
 <h3>Reference</h3>
 <a href="#type-operations">All operations</a>
+<a href="#null-handling">Null handling</a>
 <a href="#comparison-operations">Comparison</a>
 <a href="#logical-operations">Logic</a>
 <a href="#arithmetic-operations">Arithmetic</a>
@@ -291,7 +292,7 @@ mvn install</code></pre></details>
 </section>
 <section id="named-tuples">
 <h2>Filter and sort named tuples</h2>
-<p><b>Source build</b> Run <a href="examples/use-cases/EmployeeTuples.java" download>EmployeeTuples.java</a> with the <a href="https://github.com/dvare/dvare-framework/tree/9d8d65b66ce3953d8af429e95cc709babc1678b2">tested framework source build</a>. Set <code>CP</code> to the framework JAR and its runtime dependencies.</p>
+<p><b>Source build</b> Run <a href="examples/use-cases/EmployeeTuples.java" download>EmployeeTuples.java</a> with the <a href="https://github.com/dvare/dvare-framework/tree/30ec4b7c2b2abc583feb9c8a38fefba1c352d861">tested framework source build</a>. Set <code>CP</code> to the framework JAR and its runtime dependencies.</p>
 <pre><code>java -cp "$CP" examples/use-cases/EmployeeTuples.java</code></pre>
 <p><code>TupleList</code> creates one row per input record. Variable names become field names. Use <code>AS</code> to name calculated fields or distinguish fields with the same name.</p>
 <pre><code>TupleList(id, name, salary, department, active, salary * 12 AS annualSalary)
@@ -392,15 +393,25 @@ public class CompileDiagnostics {
 </div>
 <section id="type-operations">
 <small>Language reference</small><h2>Operation examples</h2>
-<p>Run expressions with <a href="examples/Order.java">Order.java</a>. Only <a href="#function">fun</a> needs the separate <a href="#function-invocation">function example</a>. Results use the <a href="#data-types">sample orders</a>. Each <b>Source build</b> example requires the <a href="https://github.com/dvare/dvare-framework/tree/9d8d65b66ce3953d8af429e95cc709babc1678b2">tested source revision</a> for the syntax shown. The other examples in this reference work on 3.0.</p>
+<p>Run expressions with <a href="examples/Order.java">Order.java</a>. Only <a href="#function">fun</a> needs the separate <a href="#function-invocation">function example</a>. Results use the <a href="#data-types">sample orders</a>. Each <b>Source build</b> example requires the <a href="https://github.com/dvare/dvare-framework/tree/30ec4b7c2b2abc583feb9c8a38fefba1c352d861">tested source revision</a> for the syntax shown. The other examples in this reference work on 3.0.</p>
 <details><summary>How to use the source build</summary><p>Install Git, Maven and JDK 21. Run these commands, then change the dependency version in your application to <code>4.0-SNAPSHOT</code>.</p>
 <pre><code>git clone https://github.com/dvare/dvare-framework.git
 cd dvare-framework
-git fetch origin pull/83/head
-git checkout 9d8d65b66ce3953d8af429e95cc709babc1678b2
+git fetch origin pull/89/head
+git checkout 30ec4b7c2b2abc583feb9c8a38fefba1c352d861
 mvn install</code></pre></details>
 </section>
 <div id="results" role="status"></div>
+<section class="group" id="null-handling"><h2>Null handling</h2>
+<article id="coalesce">
+<h3><a href="#coalesce">Use a fallback for null <code>coalesce</code></a> <b class="source">Source build</b></h3>
+<p>Evaluate the fallback only when the first value is null. The chained form <code>value -&gt; coalesce(fallback)</code> also works.</p>
+<div class="example-input"><strong>Input</strong> <code>null with fallback 'Default'</code></div>
+<div class="example-label">Rule</div>
+<pre><code>coalesce(null, 'Default')</code></pre>
+<div class="output"><strong>Output</strong> <samp>'Default'</samp></div>
+</article>
+</section>
 <section class="group" id="comparison-operations"><h2>Comparison</h2>
 <article id="equal">
 <h3><a href="#equal">Equal to <code>=</code></a></h3>
@@ -944,13 +955,28 @@ mvn install</code></pre></details>
 <div class="aliases">Tokens <code>Sort</code></div>
 </article>
 <article id="distinct">
-<h3><a href="#distinct">Remove duplicates <code>distinct</code></a> <b>Batch</b><b class="source">Source build</b></h3>
-<p>Remove duplicate quantities.</p>
-<div class="example-input"><strong>Input</strong> <code>units = [3, 1, 3]</code></div>
+<h3><a href="#distinct">Remove duplicates <code>distinct</code></a> <b class="source">Source build</b></h3>
+<p>Keep each value the first time it appears. The same operation works on a batch column such as <code>units -&gt; distinct()</code>.</p>
+<div class="example-input"><strong>Input</strong> <code>[1,2,2,3]</code></div>
 <div class="example-label">Rule</div>
-<pre><code>units -&gt; distinct()</code></pre>
-<div class="output"><strong>Output</strong> <samp>[3, 1]</samp></div>
-<div class="aliases">Tokens <code>Distinct</code></div>
+<pre><code>[1,2,2,3] -&gt; distinct()</code></pre>
+<div class="output"><strong>Output</strong> <samp>[1, 2, 3]</samp></div>
+</article>
+<article id="take">
+<h3><a href="#take">Keep the first items <code>take</code></a> <b class="source">Source build</b></h3>
+<p>Keep up to the requested number of items in their original order. The count must be a non-negative integer.</p>
+<div class="example-input"><strong>Input</strong> <code>[1,2,3], count = 2</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[1,2,3] -&gt; take(2)</code></pre>
+<div class="output"><strong>Output</strong> <samp>[1, 2]</samp></div>
+</article>
+<article id="skip">
+<h3><a href="#skip">Drop the first items <code>skip</code></a> <b class="source">Source build</b></h3>
+<p>Drop the requested number of items. A count at least as large as the list returns an empty list.</p>
+<div class="example-input"><strong>Input</strong> <code>[1,2,3], count = 1</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[1,2,3] -&gt; skip(1)</code></pre>
+<div class="output"><strong>Output</strong> <samp>[2, 3]</samp></div>
 </article>
 <article id="get-item">
 <h3><a href="#get-item">Get an item by position <code>getItem</code></a> <b>Batch</b></h3>
@@ -1148,6 +1174,22 @@ mvn install</code></pre></details>
 <div class="example-input"><strong>Input</strong> <code>units = [3, 1, 3]</code></div>
 <div class="example-label">Rule</div>
 <pre><code>containsExactly(units, [1,3])</code></pre>
+<div class="output"><strong>Output</strong> <samp>true</samp></div>
+</article>
+<article id="contains-any">
+<h3><a href="#contains-any">Check for shared values <code>containsAny</code></a> <b class="source">Source build</b></h3>
+<p>Return true if at least one value appears in both lists.</p>
+<div class="example-input"><strong>Input</strong> <code>['A','B'] and ['B','C']</code></div>
+<div class="example-label">Rule</div>
+<pre><code>containsAny(['A','B'], ['B','C'])</code></pre>
+<div class="output"><strong>Output</strong> <samp>true</samp></div>
+</article>
+<article id="contains-none">
+<h3><a href="#contains-none">Check for no shared values <code>containsNone</code></a> <b class="source">Source build</b></h3>
+<p>Return true if the lists have no values in common.</p>
+<div class="example-input"><strong>Input</strong> <code>['A','B'] and ['C']</code></div>
+<div class="example-label">Rule</div>
+<pre><code>containsNone(['A','B'], ['C'])</code></pre>
 <div class="output"><strong>Output</strong> <samp>true</samp></div>
 </article>
 <article id="all-match">

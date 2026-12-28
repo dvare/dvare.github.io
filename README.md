@@ -4,7 +4,7 @@ GitHub Pages serves the repository root. Run `python3 -m http.server 8000` here 
 
 - Edit the guide and reference in `index.html`. Preserve fragment IDs for shared links.
 - Each operation article contains a rule, a result and optional **Batch** and **Source build** labels. Start with [FirstRule.java](examples/FirstRule.java) for explicit variable types. [Order.java](examples/Order.java) maps a class for single and batch examples. Only the function example uses [OrderFunctions.java](examples/OrderFunctions.java). The article for the unimplemented join operation shows a Java alternative.
-- The reference follows [OperationType at 3ba7070](https://github.com/dvare/dvare-framework/blob/3ba70706494f6acb959f6a5eacd2e804aa4a5e31/src/main/java/org/dvare/expression/operation/OperationType.java). Update the source revision and example counts when adding operations.
+- The reference follows [OperationType at 30ec4b7](https://github.com/dvare/dvare-framework/blob/30ec4b7c2b2abc583feb9c8a38fefba1c352d861/src/main/java/org/dvare/expression/operation/OperationType.java). Update the source revision and example counts when adding operations.
 
 ## Verify the examples
 
