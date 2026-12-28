@@ -63,14 +63,14 @@
 <section id="dependency">
 <small>01 / Installation</small>
 <h2>Add Dvare to your project</h2>
-<p>Use <a href="https://central.sonatype.com/artifact/org.dvare/dvare-framework/3.0">Dvare 3.0 from Maven Central</a>. Add this dependency inside your Maven <code>dependencies</code> element or use the Gradle equivalent.</p>
+<p>Use <a href="https://central.sonatype.com/artifact/org.dvare/dvare-framework/4.0">Dvare Framework 4.0 from Maven Central</a>. Use JDK 17 or later. Add this dependency inside your Maven <code>dependencies</code> element or use the Gradle equivalent.</p>
 <div class="snippet"><div class="tabs"><button aria-pressed="true" data-target="maven">Maven</button><button aria-pressed="false" data-target="gradle">Gradle</button></div>
 <pre id="maven"><code>&lt;dependency&gt;
     &lt;groupId&gt;org.dvare&lt;/groupId&gt;
     &lt;artifactId&gt;dvare-framework&lt;/artifactId&gt;
-    &lt;version&gt;3.0&lt;/version&gt;
+    &lt;version&gt;4.0&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
-<pre id="gradle"><code>implementation("org.dvare:dvare-framework:3.0")</code></pre></div>
+<pre id="gradle"><code>implementation("org.dvare:dvare-framework:4.0")</code></pre></div>
 </section>
 <section id="configuration">
 <small>02 / Quickstart</small>
@@ -149,7 +149,7 @@ Order.run("units -&gt; sum()", true);          // 7</code></pre>
 <h3>Summarize a batch</h3><p>Sort the quantities before taking the <a href="#median">median</a>. The sorted sequence is 1, 3, 3 and the middle quantity is 3. The integer <a href="#mean">mean</a> truncates 7 divided by 3 to 2.</p>
 <pre><code>units -&gt; sort() -&gt; median()</code></pre>
 <h3 id="order-workflows">Business workflows with orders</h3>
-<p>Run these examples with <a href="examples/use-cases/OrderWorkflows.java" download>OrderWorkflows.java</a>. Use JDK 17 or later and the <a href="https://github.com/dvare/dvare-framework/tree/c24fe77a2fe1678baefc63722cb93505ffe95582">tested framework source build</a>, which includes <code>isBlank()</code>, <code>toUpperCase()</code> and <code>distinct()</code>. Set <code>CP</code> to the framework JAR and its runtime dependencies.</p>
+<p>Run these examples with <a href="examples/use-cases/OrderWorkflows.java" download>OrderWorkflows.java</a>. Use JDK 17 or later and <a href="#dependency">Dvare Framework 4.0</a>. Set <code>CP</code> to the framework JAR and its runtime dependencies.</p>
 <pre><code>java -cp "$CP" examples/use-cases/OrderWorkflows.java</code></pre>
 
 <h4>Route one order</h4>
@@ -261,13 +261,6 @@ public class OrderFunctions {
 </section>
 <section id="value-operations" data-guide>
 <h2>Null, text and decimal operations</h2>
-<p><b>Preview</b> Build <a href="https://github.com/dvare/dvare-framework/pull/74">dvare-framework #74</a> with JDK 21 and Maven. Set the dependency version in your application to <code>3.1-SNAPSHOT</code>.</p>
-<details><summary>Install this preview locally</summary>
-<pre><code>git clone https://github.com/dvare/dvare-framework.git
-cd dvare-framework
-git fetch origin pull/74/head
-git checkout --detach FETCH_HEAD
-mvn install</code></pre></details>
 <p>Run <a href="examples/preview/ValueRules.java" download>ValueRules.java</a> to try every rule below. Its order has a null <code>code</code> and two <code>BigDecimal</code> fields, <code>price</code> (0.10) and <code>tax</code> (0.20).</p>
 <table><thead><tr><th>Rule</th><th>Result</th></tr></thead>
 <tbody>
@@ -292,7 +285,7 @@ mvn install</code></pre></details>
 </section>
 <section id="named-tuples">
 <h2>Filter and sort named tuples</h2>
-<p><b>Source build</b> Run <a href="examples/use-cases/EmployeeTuples.java" download>EmployeeTuples.java</a> with the <a href="https://github.com/dvare/dvare-framework/tree/30ec4b7c2b2abc583feb9c8a38fefba1c352d861">tested framework source build</a>. Set <code>CP</code> to the framework JAR and its runtime dependencies.</p>
+<p>Run <a href="examples/use-cases/EmployeeTuples.java" download>EmployeeTuples.java</a> with <a href="#dependency">Dvare Framework 4.0</a>. Set <code>CP</code> to the framework JAR and its runtime dependencies.</p>
 <pre><code>java -cp "$CP" examples/use-cases/EmployeeTuples.java</code></pre>
 <p><code>TupleList</code> creates one row per input record. Variable names become field names. Use <code>AS</code> to name calculated fields or distinguish fields with the same name.</p>
 <pre><code>TupleList(id, name, salary, department, active, salary * 12 AS annualSalary)
@@ -393,18 +386,12 @@ public class CompileDiagnostics {
 </div>
 <section id="type-operations">
 <small>Language reference</small><h2>Operation examples</h2>
-<p>Run expressions with <a href="examples/Order.java">Order.java</a>. Only <a href="#function">fun</a> needs the separate <a href="#function-invocation">function example</a>. Results use the <a href="#data-types">sample orders</a>. Each <b>Source build</b> example requires the <a href="https://github.com/dvare/dvare-framework/tree/30ec4b7c2b2abc583feb9c8a38fefba1c352d861">tested source revision</a> for the syntax shown. The other examples in this reference work on 3.0.</p>
-<details><summary>How to use the source build</summary><p>Install Git, Maven and JDK 21. Run these commands, then change the dependency version in your application to <code>4.0-SNAPSHOT</code>.</p>
-<pre><code>git clone https://github.com/dvare/dvare-framework.git
-cd dvare-framework
-git fetch origin pull/89/head
-git checkout 30ec4b7c2b2abc583feb9c8a38fefba1c352d861
-mvn install</code></pre></details>
+<p>Run expressions with <a href="examples/Order.java">Order.java</a>. Only <a href="#function">fun</a> needs the separate <a href="#function-invocation">function example</a>. Results use the <a href="#data-types">sample orders</a>. All reference examples use <a href="#dependency">Dvare Framework 4.0</a>.</p>
 </section>
 <div id="results" role="status"></div>
 <section class="group" id="null-handling"><h2>Null handling</h2>
 <article id="coalesce">
-<h3><a href="#coalesce">Use a fallback for null <code>coalesce</code></a> <b class="source">Source build</b></h3>
+<h3><a href="#coalesce">Use a fallback for null <code>coalesce</code></a></h3>
 <p>Evaluate the fallback only when the first value is null. The chained form <code>value -&gt; coalesce(fallback)</code> also works.</p>
 <div class="example-input"><strong>Input</strong> <code>null with fallback 'Default'</code></div>
 <div class="example-label">Rule</div>
@@ -837,7 +824,7 @@ mvn install</code></pre></details>
 </section>
 <section class="group" id="decisions"><h2>Decisions</h2>
 <article id="if">
-<h3><a href="#if">If-else decision <code>if … then … else … endif</code></a> <b class="source">Source build</b></h3>
+<h3><a href="#if">If-else decision <code>if … then … else … endif</code></a></h3>
 <p>Choose a shipping tier.</p>
 <div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
 <div class="example-label">Rule</div>
@@ -846,7 +833,7 @@ mvn install</code></pre></details>
 <div class="aliases">Tokens <code>IF · if · THEN · then · ELSE · else · ENDIF · endif</code></div>
 </article>
 <article id="ternary">
-<h3><a href="#ternary">Conditional expression <code>?</code></a> <b class="source">Source build</b></h3>
+<h3><a href="#ternary">Conditional expression <code>?</code></a></h3>
 <p>Choose a numeric discount.</p>
 <div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
 <div class="example-label">Rule</div>
@@ -955,7 +942,7 @@ mvn install</code></pre></details>
 <div class="aliases">Tokens <code>Sort</code></div>
 </article>
 <article id="distinct">
-<h3><a href="#distinct">Remove duplicates <code>distinct</code></a> <b class="source">Source build</b></h3>
+<h3><a href="#distinct">Remove duplicates <code>distinct</code></a></h3>
 <p>Keep each value the first time it appears. The same operation works on a batch column such as <code>units -&gt; distinct()</code>.</p>
 <div class="example-input"><strong>Input</strong> <code>[1,2,2,3]</code></div>
 <div class="example-label">Rule</div>
@@ -963,7 +950,7 @@ mvn install</code></pre></details>
 <div class="output"><strong>Output</strong> <samp>[1, 2, 3]</samp></div>
 </article>
 <article id="take">
-<h3><a href="#take">Keep the first items <code>take</code></a> <b class="source">Source build</b></h3>
+<h3><a href="#take">Keep the first items <code>take</code></a></h3>
 <p>Keep up to the requested number of items in their original order. The count must be a non-negative integer.</p>
 <div class="example-input"><strong>Input</strong> <code>[1,2,3], count = 2</code></div>
 <div class="example-label">Rule</div>
@@ -971,7 +958,7 @@ mvn install</code></pre></details>
 <div class="output"><strong>Output</strong> <samp>[1, 2]</samp></div>
 </article>
 <article id="skip">
-<h3><a href="#skip">Drop the first items <code>skip</code></a> <b class="source">Source build</b></h3>
+<h3><a href="#skip">Drop the first items <code>skip</code></a></h3>
 <p>Drop the requested number of items. A count at least as large as the list returns an empty list.</p>
 <div class="example-input"><strong>Input</strong> <code>[1,2,3], count = 1</code></div>
 <div class="example-label">Rule</div>
@@ -985,7 +972,7 @@ mvn install</code></pre></details>
 <div class="example-label">Rule</div>
 <pre><code>code -&gt; getItem(2)</code></pre>
 <div class="output"><strong>Output</strong> <samp>'B34'</samp></div>
-<div class="aliases">Tokens <code>GetItem · GetRow · getRow (source build)</code></div>
+<div class="aliases">Tokens <code>GetItem · GetRow · getRow</code></div>
 </article>
 <article id="has-item">
 <h3><a href="#has-item">Check list membership <code>hasItem</code></a> <b>Batch</b></h3>
@@ -994,7 +981,7 @@ mvn install</code></pre></details>
 <div class="example-label">Rule</div>
 <pre><code>code -&gt; hasItem('B34')</code></pre>
 <div class="output"><strong>Output</strong> <samp>true</samp></div>
-<div class="aliases">Tokens <code>HasItem · HasRow · hasRow (source build)</code></div>
+<div class="aliases">Tokens <code>HasItem · HasRow · hasRow</code></div>
 </article>
 <article id="item-position">
 <h3><a href="#item-position">Find an item's position <code>itemPosition</code></a> <b>Batch</b></h3>
@@ -1051,7 +1038,7 @@ mvn install</code></pre></details>
 <div class="aliases">Tokens <code>ISEMPTY</code></div>
 </article>
 <article id="join">
-<h3><a href="#join">Join list values <code>join</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<h3><a href="#join">Join list values <code>join</code></a> <b>Batch</b></h3>
 <p>Combine codes with a separator.</p>
 <div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56']</code></div>
 <div class="example-label">Rule</div>
@@ -1132,7 +1119,7 @@ mvn install</code></pre></details>
 <div class="example-label">Rule</div>
 <pre><code>insideComb(code, ['A12','B34','C56'])</code></pre>
 <div class="output"><strong>Output</strong> <samp>true</samp></div>
-<div class="aliases">Tokens <code>InsideComb · containsOnly · ContainsOnly (source build)</code></div>
+<div class="aliases">Tokens <code>InsideComb · containsOnly · ContainsOnly</code></div>
 </article>
 <article id="comb-exists">
 <h3><a href="#comb-exists">Check required combination <code>combExists</code></a> <b>Batch</b></h3>
@@ -1141,7 +1128,7 @@ mvn install</code></pre></details>
 <div class="example-label">Rule</div>
 <pre><code>combExists(code, ['A12','B34'])</code></pre>
 <div class="output"><strong>Output</strong> <samp>true</samp></div>
-<div class="aliases">Tokens <code>CombExists · containsAll · ContainsAll (source build)</code></div>
+<div class="aliases">Tokens <code>CombExists · containsAll · ContainsAll</code></div>
 </article>
 <article id="both-inside-exists-comb">
 <h3><a href="#both-inside-exists-comb">Check both combinations <code>insideExistsComb</code></a> <b>Batch</b></h3>
@@ -1150,10 +1137,10 @@ mvn install</code></pre></details>
 <div class="example-label">Rule</div>
 <pre><code>insideExistsComb(code, ['A12','B34','C56'])</code></pre>
 <div class="output"><strong>Output</strong> <samp>true</samp></div>
-<div class="aliases">Tokens <code>InsideExistsComb · containsExactly · ContainsExactly (source build)</code></div>
+<div class="aliases">Tokens <code>InsideExistsComb · containsExactly · ContainsExactly</code></div>
 </article>
 <article id="contains-only">
-<h3><a href="#contains-only">Limit input to allowed codes <code>containsOnly</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<h3><a href="#contains-only">Limit input to allowed codes <code>containsOnly</code></a> <b>Batch</b></h3>
 <p>Alias for <a href="#inside-comb">insideComb</a>. C56 falls outside the allowed set.</p>
 <div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56']</code></div>
 <div class="example-label">Rule</div>
@@ -1161,7 +1148,7 @@ mvn install</code></pre></details>
 <div class="output"><strong>Output</strong> <samp>false</samp></div>
 </article>
 <article id="contains-all">
-<h3><a href="#contains-all">Require a set of codes <code>containsAll</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<h3><a href="#contains-all">Require a set of codes <code>containsAll</code></a> <b>Batch</b></h3>
 <p>Alias for <a href="#comb-exists">combExists</a>. Both required codes occur.</p>
 <div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56']</code></div>
 <div class="example-label">Rule</div>
@@ -1169,7 +1156,7 @@ mvn install</code></pre></details>
 <div class="output"><strong>Output</strong> <samp>true</samp></div>
 </article>
 <article id="contains-exactly">
-<h3><a href="#contains-exactly">Compare distinct values <code>containsExactly</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<h3><a href="#contains-exactly">Compare distinct values <code>containsExactly</code></a> <b>Batch</b></h3>
 <p>Alias for <a href="#both-inside-exists-comb">insideExistsComb</a>. Repeated quantities and their order do not affect the comparison.</p>
 <div class="example-input"><strong>Input</strong> <code>units = [3, 1, 3]</code></div>
 <div class="example-label">Rule</div>
@@ -1177,7 +1164,7 @@ mvn install</code></pre></details>
 <div class="output"><strong>Output</strong> <samp>true</samp></div>
 </article>
 <article id="contains-any">
-<h3><a href="#contains-any">Check for shared values <code>containsAny</code></a> <b class="source">Source build</b></h3>
+<h3><a href="#contains-any">Check for shared values <code>containsAny</code></a></h3>
 <p>Return true if at least one value appears in both lists.</p>
 <div class="example-input"><strong>Input</strong> <code>['A','B'] and ['B','C']</code></div>
 <div class="example-label">Rule</div>
@@ -1185,7 +1172,7 @@ mvn install</code></pre></details>
 <div class="output"><strong>Output</strong> <samp>true</samp></div>
 </article>
 <article id="contains-none">
-<h3><a href="#contains-none">Check for no shared values <code>containsNone</code></a> <b class="source">Source build</b></h3>
+<h3><a href="#contains-none">Check for no shared values <code>containsNone</code></a></h3>
 <p>Return true if the lists have no values in common.</p>
 <div class="example-input"><strong>Input</strong> <code>['A','B'] and ['C']</code></div>
 <div class="example-label">Rule</div>
@@ -1193,7 +1180,7 @@ mvn install</code></pre></details>
 <div class="output"><strong>Output</strong> <samp>true</samp></div>
 </article>
 <article id="all-match">
-<h3><a href="#all-match">Check every row <code>allMatch</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<h3><a href="#all-match">Check every row <code>allMatch</code></a> <b>Batch</b></h3>
 <p>Check whether every quantity is positive. The first false result ends the check. An empty batch returns true.</p>
 <div class="example-input"><strong>Input</strong> <code>units = [3, 1, 3]</code></div>
 <div class="example-label">Rule</div>
@@ -1201,7 +1188,7 @@ mvn install</code></pre></details>
 <div class="output"><strong>Output</strong> <samp>true</samp></div>
 </article>
 <article id="any-match">
-<h3><a href="#any-match">Check for at least one match <code>anyMatch</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<h3><a href="#any-match">Check for at least one match <code>anyMatch</code></a> <b>Batch</b></h3>
 <p>Stop at the first matching row. An empty batch returns false.</p>
 <div class="example-input"><strong>Input</strong> <code>units = [3, 1, 3]</code></div>
 <div class="example-label">Rule</div>
@@ -1209,7 +1196,7 @@ mvn install</code></pre></details>
 <div class="output"><strong>Output</strong> <samp>true</samp></div>
 </article>
 <article id="none-match">
-<h3><a href="#none-match">Check for zero matches <code>noneMatch</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<h3><a href="#none-match">Check for zero matches <code>noneMatch</code></a> <b>Batch</b></h3>
 <p>Return false as soon as a row matches. An empty batch returns true.</p>
 <div class="example-input"><strong>Input</strong> <code>units = [3, 1, 3]</code></div>
 <div class="example-label">Rule</div>
@@ -1217,7 +1204,7 @@ mvn install</code></pre></details>
 <div class="output"><strong>Output</strong> <samp>true</samp></div>
 </article>
 <article id="collect">
-<h3><a href="#collect">Collect row results <code>collect</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<h3><a href="#collect">Collect row results <code>collect</code></a> <b>Batch</b></h3>
 <p>Read the digits from each code in input order. Null results are skipped. An empty batch returns an empty list.</p>
 <div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56']</code></div>
 <div class="example-label">Rule</div>
@@ -1227,7 +1214,7 @@ mvn install</code></pre></details>
 </section>
 <section class="group" id="tuples"><h2>Tuples</h2>
 <article id="tuple-type">
-<h3><a href="#tuple-type">Create a named row <code>TupleType</code></a> <b class="source">Source build</b></h3>
+<h3><a href="#tuple-type">Create a named row <code>TupleType</code></a></h3>
 <p>Use <code>toTuple</code> to store a single row. Read its fields by name.</p>
 <div class="example-input"><strong>Input</strong> <code>code = 'A12', units = 3</code></div>
 <div class="example-label">Rule</div>
@@ -1236,7 +1223,7 @@ tmp.order -&gt; get('code')</code></pre>
 <div class="output"><strong>Output</strong> <samp>'A12'</samp></div>
 </article>
 <article id="tuple-list-type">
-<h3><a href="#tuple-list-type">Build a list of rows <code>TupleListType</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<h3><a href="#tuple-list-type">Build a list of rows <code>TupleListType</code></a> <b>Batch</b></h3>
 <p><code>TupleList</code> creates one row per order. Read the quantity on the second row using a one-based index.</p>
 <div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56'], units = [3, 1, 3]</code></div>
 <div class="example-label">Rule</div>
@@ -1245,7 +1232,7 @@ tmp.orders -&gt; getRow(2) -&gt; get('units')</code></pre>
 <div class="output"><strong>Output</strong> <samp>1</samp></div>
 </article>
 <article id="select">
-<h3><a href="#select">Select one column <code>select</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<h3><a href="#select">Select one column <code>select</code></a> <b>Batch</b></h3>
 <p>One field returns a list of values in row order. Repeated values are kept.</p>
 <div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56'], units = [3, 1, 3]</code></div>
 <div class="example-label">Rule</div>
@@ -1253,7 +1240,7 @@ tmp.orders -&gt; getRow(2) -&gt; get('units')</code></pre>
 <div class="output"><strong>Output</strong> <samp>[3, 1, 3]</samp></div>
 </article>
 <article id="select-fields">
-<h3><a href="#select-fields">Select multiple fields <code>select</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<h3><a href="#select-fields">Select multiple fields <code>select</code></a> <b>Batch</b></h3>
 <p>Two or more fields return a new tuple list. Here <code>code</code> becomes the last field, so <code>values()</code> returns the codes.</p>
 <div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56'], units = [3, 1, 3], price = [2.5, 4.0, 1.5]</code></div>
 <div class="example-label">Rule</div>
@@ -1262,7 +1249,7 @@ tmp.orders -&gt; getRow(2) -&gt; get('units')</code></pre>
 <div class="output"><strong>Output</strong> <samp>[A12, B34, C56]</samp></div>
 </article>
 <article id="tuple-chain">
-<h3><a href="#tuple-chain">Collect calculated values <code>collect</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<h3><a href="#tuple-chain">Collect calculated values <code>collect</code></a> <b>Batch</b></h3>
 <p>After filtering, refer to tuple fields directly. The same scope works with allMatch, anyMatch and noneMatch.</p>
 <div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56'], units = [3, 1, 3]</code></div>
 <div class="example-label">Rule</div>
@@ -1271,7 +1258,7 @@ tmp.orders -&gt; getRow(2) -&gt; get('units')</code></pre>
 <div class="output"><strong>Output</strong> <samp>[6, 6]</samp></div>
 </article>
 <article id="tuple-match">
-<h3><a href="#tuple-match">Check tuple rows <code>allMatch</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<h3><a href="#tuple-match">Check tuple rows <code>allMatch</code></a> <b>Batch</b></h3>
 <p>Use the list name before the row alias to check an assigned tuple list.</p>
 <div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56'], units = [3, 1, 3]</code></div>
 <div class="example-label">Rule</div>
@@ -1280,7 +1267,7 @@ allMatch(tmp.orders, row | row.units &gt; 0)</code></pre>
 <div class="output"><strong>Output</strong> <samp>true</samp></div>
 </article>
 <article id="tuple-collect">
-<h3><a href="#tuple-collect">Compute a value per tuple <code>collect</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<h3><a href="#tuple-collect">Compute a value per tuple <code>collect</code></a> <b>Batch</b></h3>
 <p>Double each quantity without changing the stored rows.</p>
 <div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56'], units = [3, 1, 3]</code></div>
 <div class="example-label">Rule</div>
@@ -1336,7 +1323,7 @@ collect(tmp.orders, row | row.units * 2)</code></pre>
 <div class="aliases">Tokens <code>Keys · lefts</code></div>
 </article>
 <article id="to-triple">
-<h3><a href="#to-triple">Create a triple <code>toTriple</code></a> <b class="source">Source build</b></h3>
+<h3><a href="#to-triple">Create a triple <code>toTriple</code></a></h3>
 <p>Check the price in a triple.</p>
 <div class="example-input"><strong>Input</strong> <code>code = 'A12', units = 3, price = 2.5</code></div>
 <div class="example-label">Rule</div>
@@ -1345,7 +1332,7 @@ collect(tmp.orders, row | row.units * 2)</code></pre>
 <div class="aliases">Tokens <code>ToTriple</code></div>
 </article>
 <article id="to-left">
-<h3><a href="#to-left">Read the first field <code>toLeft</code></a> <b class="source">Source build</b></h3>
+<h3><a href="#to-left">Read the first field <code>toLeft</code></a></h3>
 <p>Read the first field.</p>
 <div class="example-input"><strong>Input</strong> <code>code = 'A12', units = 3, price = 2.5</code></div>
 <div class="example-label">Rule</div>
@@ -1354,7 +1341,7 @@ collect(tmp.orders, row | row.units * 2)</code></pre>
 <div class="aliases">Tokens <code>ToLeft · getLeft · GetLeft</code></div>
 </article>
 <article id="to-middle">
-<h3><a href="#to-middle">Read the middle field <code>toMiddle</code></a> <b class="source">Source build</b></h3>
+<h3><a href="#to-middle">Read the middle field <code>toMiddle</code></a></h3>
 <p>Read the second field.</p>
 <div class="example-input"><strong>Input</strong> <code>code = 'A12', units = 3, price = 2.5</code></div>
 <div class="example-label">Rule</div>
@@ -1363,7 +1350,7 @@ collect(tmp.orders, row | row.units * 2)</code></pre>
 <div class="aliases">Tokens <code>ToMiddle · getMiddle · GetMiddle</code></div>
 </article>
 <article id="to-right">
-<h3><a href="#to-right">Read the last field <code>toRight</code></a> <b class="source">Source build</b></h3>
+<h3><a href="#to-right">Read the last field <code>toRight</code></a></h3>
 <p>Read the third field.</p>
 <div class="example-input"><strong>Input</strong> <code>code = 'A12', units = 3, price = 2.5</code></div>
 <div class="example-label">Rule</div>
@@ -1372,7 +1359,7 @@ collect(tmp.orders, row | row.units * 2)</code></pre>
 <div class="aliases">Tokens <code>ToRight · getRight · GetRight</code></div>
 </article>
 <article id="triple-list">
-<h3><a href="#triple-list">Create a list of triples <code>Triple</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<h3><a href="#triple-list">Create a list of triples <code>Triple</code></a> <b>Batch</b></h3>
 <p>Build one triple per order.</p>
 <div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56'], units = [3, 1, 3], price = [2.5, 4.0, 1.5]</code></div>
 <div class="example-label">Rule</div>
@@ -1381,7 +1368,7 @@ collect(tmp.orders, row | row.units * 2)</code></pre>
 <div class="aliases">Tokens <code>triple · TripleList · tripleList</code></div>
 </article>
 <article id="middles">
-<h3><a href="#middles">Collect middle fields <code>middles</code></a> <b>Batch</b><b class="source">Source build</b></h3>
+<h3><a href="#middles">Collect middle fields <code>middles</code></a> <b>Batch</b></h3>
 <p>Collect middle fields.</p>
 <div class="example-input"><strong>Input</strong> <code>code = ['A12', 'B34', 'C56'], units = [3, 1, 3], price = [2.5, 4.0, 1.5]</code></div>
 <div class="example-label">Rule</div>
