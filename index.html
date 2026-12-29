@@ -42,6 +42,7 @@
 <a href="#decisions">Decisions</a>
 <a href="#lists">Lists</a>
 <a href="#statistics">Statistics</a>
+<a href="#aggregation-preview">Aggregation preview</a>
 <a href="#matching">Matching</a>
 <a href="#tuples">Tuples</a>
 <a href="#pairs-and-triples">Pairs and triples</a>
@@ -1100,6 +1101,83 @@ public class CompileDiagnostics {
 <pre><code>units -&gt; mode()</code></pre>
 <div class="output"><strong>Output</strong> <samp>3</samp></div>
 <div class="aliases">Tokens <code>Mode</code></div>
+</article>
+</section>
+<section class="group" id="aggregation-preview"><h2>Aggregation in 4.1</h2>
+<p>These examples use the upcoming Dvare Framework 4.1. The <a href="#dependency">installation guide</a> covers the current 4.0 release. Use <a href="examples/AggregationExamples.java" download>AggregationExamples.java</a> to run the 4.1 examples.</p>
+<p>The sample sales are Books at 10.00 for 1 unit, Games with a missing price for 2 units, and Books at 20.00 for 3 units.</p>
+<p>Numeric statistics ignore nulls and return null when there are no numeric inputs. They report an error for unsupported value types. Integer mean and median truncate fractions, and integer sum reports overflow. Decimal sum, mean, median, minimum, maximum, and mode preserve decimal values. The zero-argument forms reject extra arguments such as <code>mean(99)</code>.</p>
+<article id="decimal-sum" data-version="4.1">
+<h3><a href="#decimal-sum">Total decimal amounts <code>sum</code></a></h3>
+<p>The prices are Java BigDecimal values. Null prices are skipped.</p>
+<div class="example-input"><strong>Input</strong> <code>price = [10.00, null, 20.00]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>price -&gt; sum()</code></pre>
+<div class="output"><strong>Output</strong> <samp>30.00</samp></div>
+</article>
+<article id="decimal-mean" data-version="4.1">
+<h3><a href="#decimal-mean">Average decimal amounts <code>mean</code></a></h3>
+<p>Divide the sum by the number of non-null decimal prices using DECIMAL128.</p>
+<div class="example-input"><strong>Input</strong> <code>price = [10.00, null, 20.00]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>price -&gt; mean()</code></pre>
+<div class="output"><strong>Output</strong> <samp>15.00</samp></div>
+</article>
+<article id="string-mode" data-version="4.1">
+<h3><a href="#string-mode">Find the most frequent string <code>mode</code></a></h3>
+<p>Comparison is case-sensitive. Null values are ignored and the first appearance breaks a tie.</p>
+<div class="example-input"><strong>Input</strong> <code>['IT','HR','IT']</code></div>
+<div class="example-label">Rule</div>
+<pre><code>['IT','HR','IT'] -&gt; mode()</code></pre>
+<div class="output"><strong>Output</strong> <samp>'IT'</samp></div>
+</article>
+<article id="shortest" data-version="4.1">
+<h3><a href="#shortest">Find the shortest string <code>shortest</code></a></h3>
+<p>Compare the number of Unicode code points. Ignore nulls and keep the first string on a tie.</p>
+<div class="example-input"><strong>Input</strong> <code>['warehouse','hub','depot']</code></div>
+<div class="example-label">Rule</div>
+<pre><code>['warehouse','hub','depot'] -&gt; shortest()</code></pre>
+<div class="output"><strong>Output</strong> <samp>'hub'</samp></div>
+</article>
+<article id="longest" data-version="4.1">
+<h3><a href="#longest">Find the longest string <code>longest</code></a></h3>
+<p>Uses the same length and tie rules as shortest. Both return null for an empty or all-null list.</p>
+<div class="example-input"><strong>Input</strong> <code>['A12','PRIORITY-7']</code></div>
+<div class="example-label">Rule</div>
+<pre><code>['A12','PRIORITY-7'] -&gt; longest()</code></pre>
+<div class="output"><strong>Output</strong> <samp>'PRIORITY-7'</samp></div>
+</article>
+<article id="count" data-version="4.1">
+<h3><a href="#count">Count non-null values <code>count</code></a></h3>
+<p>Size counts all three positions. Count includes only the two prices that are present.</p>
+<div class="example-input"><strong>Input</strong> <code>price = [10.00, null, 20.00]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>price -&gt; count()</code></pre>
+<div class="output"><strong>Output</strong> <samp>2</samp></div>
+</article>
+<article id="weighted-mean" data-version="4.1">
+<h3><a href="#weighted-mean">Average with weights <code>weightedMean</code></a></h3>
+<p>Skip any row with a null value or weight and ignore zero weights. Negative weights are invalid. The decimal result uses DECIMAL128 and is null if no positive weights contribute.</p>
+<div class="example-input"><strong>Input</strong> <code>(price, units) = [(10.00, 1), (null, 2), (20.00, 3)]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>TupleList(price, units) -&gt; weightedMean(price, units)</code></pre>
+<div class="output"><strong>Output</strong> <samp>17.50</samp></div>
+</article>
+<article id="group-by" data-version="4.1">
+<h3><a href="#group-by">Count rows per category <code>groupBy</code></a></h3>
+<p>Each group has key, count, and rows fields. Groups appear in the order their keys first occur. Null keys form one group.</p>
+<div class="example-input"><strong>Input</strong> <code>category = ['Books', 'Games', 'Books']</code></div>
+<div class="example-label">Rule</div>
+<pre><code>TupleList(category, units) -&gt; groupBy(category) -&gt; select(count)</code></pre>
+<div class="output"><strong>Output</strong> <samp>[2, 1]</samp></div>
+</article>
+<article id="group-sum" data-version="4.1">
+<h3><a href="#group-sum">Sum units per category <code>groupBy</code></a></h3>
+<p>Each group keeps its original rows. Here values() projects the last column, units, before summing it.</p>
+<div class="example-input"><strong>Input</strong> <code>(category, units) = [('Books', 1), ('Games', 2), ('Books', 3)]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>TupleList(category, units) -&gt; groupBy(category) -&gt; map(let g:TupleType | g.rows -&gt; values() -&gt; sum())</code></pre>
+<div class="output"><strong>Output</strong> <samp>[4, 2]</samp></div>
 </article>
 </section>
 <section class="group" id="matching"><h2>Matching</h2>
