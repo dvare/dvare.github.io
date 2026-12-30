@@ -242,6 +242,7 @@ ENDIF</code></pre>
 <section id="function-invocation">
 <small>06 / Optional</small>
 <h2>Register a Java function</h2>
+<p>On 4.0, call Java through <code>fun</code> or <code>function</code>. The <a href="#preview-functions">reusable functions preview</a> also accepts direct calls such as <code>plus(units, 2)</code>.</p>
 <p>Use <a href="examples/OrderFunctions.java" download>OrderFunctions.java</a> for the <a href="#function">fun</a> operation. Run this file on its own. The first rule and class mapping examples work without function registration.</p>
 <h3>Define the method</h3>
 <pre><code>public Integer plus(Integer a, Integer b) {
@@ -1779,11 +1780,15 @@ total</code></pre>
 <p>Requires <a href="https://github.com/dvare/dvare-framework/pull/100">framework PR #100</a>. Run these examples with <a href="examples/LanguageExamples.java">LanguageExamples.java</a>.</p>
 <p>Declare functions before the final expression. Each call gets fresh typed parameters. Functions can call earlier declarations in the same rule. Forward references and recursion are unsupported.</p>
 <h3>Share functions across rules</h3>
-<p>Register a function once per <code>RuleConfiguration</code>. Each rule compiled with that configuration can call it. A declaration inside a rule stays private. Multiple declarations can be registered together. If one fails, the library stays unchanged.</p>
+<p>Use <code>registerFunction</code> for a Java binding or a Dvare declaration. Here the Java method <code>subtotal</code> multiplies units by 20 and the Dvare function <code>fee</code> adds a delivery charge. Both are available to every rule compiled with this configuration.</p>
+<p>Direct calls such as <code>subtotal(units)</code> and legacy calls such as <code>function(subtotal, units)</code> return the same result. Use <code>registerFunctions</code> to load a group of Dvare declarations together. If one fails, the library stays unchanged. A declaration inside a rule stays private.</p>
 <pre><code>RuleConfiguration rules = new RuleConfiguration();
-rules.registerFunctions(&quot;FUNCTION fee(n:IntegerType) IF n &gt;= 3 THEN 5 ELSE 10 ENDIF ENDFUNCTION&quot;);
+FunctionBinding subtotal = new FunctionBinding("subtotal", new SharedFunctions(), IntegerType.class);
+subtotal.setParameters(List.of(DataType.IntegerType));
+rules.registerFunction(subtotal);
+rules.registerFunction(&quot;FUNCTION fee(n:IntegerType) IF n &gt;= 3 THEN 5 ELSE 10 ENDIF ENDFUNCTION&quot;);
 RuleBinding fee = rules.compile(&quot;fee(units)&quot;, Order.class);
-RuleBinding total = rules.compile(&quot;units * 20 + fee(units)&quot;, Order.class);</code></pre>
+RuleBinding total = rules.compile(&quot;subtotal(units) + fee(units)&quot;, Order.class);</code></pre>
 <p>Run <a href="examples/preview/SharedFunctions.java">SharedFunctions.java</a> to evaluate the same two compiled rules for different orders.</p>
 <div class="example-input"><strong>Input</strong> <code>units = 3</code> then <code>units = 1</code></div>
 <div class="output"><strong>Output</strong> <samp>fee = 5, total = 65</samp> then <samp>fee = 10, total = 30</samp></div>
