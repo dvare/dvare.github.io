@@ -50,7 +50,7 @@
 <h3>Language preview</h3>
 <a href="#preview-text">Text</a>
 <a href="#preview-lists">Lists</a>
-<a href="#preview-decisions">Decisions</a>
+<a href="#preview-decisions">IF vs CASE</a>
 <a href="#preview-local-variables">Local variables</a>
 <a href="#preview-null-handling">Null handling</a>
 <h3>Java samples</h3>
@@ -833,7 +833,7 @@ public class CompileDiagnostics {
 <section class="group" id="decisions"><h2>Decisions</h2>
 <article id="if">
 <h3><a href="#if">If-else decision <code>if … then … else … endif</code></a></h3>
-<p>Choose a shipping tier.</p>
+<p>Choose a shipping tier. See <a href="#preview-decisions">IF vs CASE</a> for a three-tier example.</p>
 <div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
 <div class="example-label">Rule</div>
 <pre><code>IF units &gt;= 3 THEN 'bulk' ELSE 'standard' ENDIF</code></pre>
@@ -1596,18 +1596,31 @@ collect(tmp.orders, row | row.units * 2)</code></pre>
 <div class="output"><strong>Output</strong> <samp>true</samp></div>
 </article>
 </section>
-<section class="group" id="preview-decisions"><h2>Decisions preview</h2>
-<p>Requires <a href="https://github.com/dvare/dvare-framework/pull/96">framework PR #96</a>. Run these rules with <a href="examples/LanguageExamples.java">LanguageExamples.java</a> on a build that includes the change.</p>
+<section class="group" id="preview-decisions"><h2>IF vs CASE</h2>
+<p>The CASE examples require <a href="https://github.com/dvare/dvare-framework/pull/96">framework PR #96</a>. Run these rules with <a href="examples/LanguageExamples.java">LanguageExamples.java</a> on a build that includes the change.</p>
+<p>Use <a href="#if">IF</a> for a yes-or-no decision. When several conditions can match, <code>CASE WHEN</code> puts them in priority order. To compare one value with several alternatives, use <code>CASE value</code>.</p>
+<p>Both forms run only the selected branch. With no matching branch and no <code>ELSE</code>, <code>IF</code> returns <code>false</code> and <code>CASE</code> returns <code>null</code>.</p>
+<article id="preview-if-tiers" data-version="preview">
+<h3><a href="#preview-if-tiers">Choose a size with <code>IF</code></a></h3>
+<p>Start with a single threshold. An extra ELSE IF adds the medium tier.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
+<div class="example-label">Rule</div>
+<pre><code>IF units &gt;= 5 THEN 'large'
+ELSE IF units &gt;= 2 THEN 'medium'
+ELSE 'small'
+ENDIF</code></pre>
+<div class="output"><strong>Output</strong> <samp>'medium'</samp></div>
+</article>
 <article id="preview-case" data-version="preview">
-<h3><a href="#preview-case">Choose by condition <code>CASE</code></a></h3>
-<p>Test conditions in order. Only the first matching result runs.</p>
+<h3><a href="#preview-case">Choose the same size with <code>CASE WHEN</code></a></h3>
+<p>Check the largest threshold first. With 5 units both conditions match, so the first one wins.</p>
 <div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
 <div class="example-label">Rule</div>
 <pre><code>CASE
   WHEN units &gt;= 5 THEN 'large'
   WHEN units &gt;= 2 THEN 'medium'
   ELSE 'small'
-END</code></pre>
+ENDCASE</code></pre>
 <div class="output"><strong>Output</strong> <samp>'medium'</samp></div>
 </article>
 <article id="preview-case-value" data-version="preview">
@@ -1615,18 +1628,48 @@ END</code></pre>
 <p>Evaluate the selector once. With no match and no ELSE, the result is null.</p>
 <div class="example-input"><strong>Input</strong> <code>code = 'A12'</code></div>
 <div class="example-label">Rule</div>
-<pre><code>CASE code WHEN 'A12' THEN 'priority' ELSE 'standard' END</code></pre>
+<pre><code>CASE code
+  WHEN 'A12' THEN 'priority'
+  WHEN 'B34' THEN 'express'
+  ELSE 'standard'
+ENDCASE</code></pre>
 <div class="output"><strong>Output</strong> <samp>'priority'</samp></div>
 </article>
 <article id="preview-nested-case" data-version="preview">
 <h3><a href="#preview-nested-case">Choose within a branch <code>Nested CASE</code></a></h3>
-<p>Close each CASE with its own END.</p>
+<p>Close each CASE with its own ENDCASE.</p>
 <div class="example-input"><strong>Input</strong> <code>units = 3, code = 'A12'</code></div>
 <div class="example-label">Rule</div>
 <pre><code>CASE WHEN units &gt; 1 THEN
-  CASE code WHEN 'A12' THEN 10 ELSE 5 END
-ELSE 0 END</code></pre>
+  CASE code WHEN 'A12' THEN 10 ELSE 5 ENDCASE
+ELSE 0 ENDCASE</code></pre>
 <div class="output"><strong>Output</strong> <samp>10</samp></div>
+</article>
+<article id="preview-if-fee" data-version="preview">
+<h3><a href="#preview-if-fee">Assign a fee with <code>IF</code></a></h3>
+<p>One condition divides orders into two fee levels. The final expression reads the updated fee.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3, initial fee = 0</code></div>
+<div class="example-label">Rule</div>
+<pre><code>def fee := 0;
+IF units &gt;= 2 THEN fee := 5
+ELSE fee := 10
+ENDIF;
+fee</code></pre>
+<div class="output"><strong>Output</strong> <samp>5</samp></div>
+</article>
+<article id="preview-case-fee" data-version="preview">
+<h3><a href="#preview-case-fee">Assign a fee with <code>CASE</code></a></h3>
+<p>Add a free tier for five or more units. Only the first matching branch changes the fee.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3, initial fee = 0</code></div>
+<div class="example-label">Rule</div>
+<pre><code>def fee := 0;
+CASE
+  WHEN units &gt;= 5 THEN fee := 0
+  WHEN units &gt;= 2 THEN fee := 5
+  ELSE fee := 10
+ENDCASE;
+fee</code></pre>
+<div class="output"><strong>Output</strong> <samp>5</samp></div>
 </article>
 </section>
 <section class="group" id="preview-local-variables"><h2>Local variables preview</h2>
