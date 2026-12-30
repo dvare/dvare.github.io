@@ -30,6 +30,8 @@
 <a href="#value-operations">Null, text and decimals</a>
 <h3>Tools</h3>
 <a href="#dynamic-loader">Dynamic Loader</a>
+<a href="#rule-inspection">Inspect a rule</a>
+<a href="#rule-errors">Field suggestions</a>
 <a href="#diagnostics">Compiler diagnostics</a>
 <h3>Reference</h3>
 <a href="#type-operations">All operations</a>
@@ -53,6 +55,9 @@
 <a href="#preview-decisions">IF vs CASE</a>
 <a href="#preview-local-variables">Local variables</a>
 <a href="#preview-null-handling">Null handling</a>
+<a href="#preview-functions">Rule functions</a>
+<a href="#preview-fields">Field aggregations</a>
+<a href="#preview-ranges">Integer ranges</a>
 <h3>Java samples</h3>
 <a href="examples/FirstRule.java">FirstRule.java</a>
 <a href="examples/Order.java">Order.java</a>
@@ -360,6 +365,31 @@ public class CompileGreeting {
 }</code></pre>
 <div class="output">Output <samp>Hello, Dvare!</samp></div>
 <p>Use Java source you trust. The compiled code runs with your application's permissions.</p>
+</section>
+<section id="rule-inspection" data-guide>
+<h2>Inspect a rule before evaluation</h2>
+<p><b>Preview</b> <a href="https://github.com/dvare/dvare-framework/pull/104">Framework PR #104</a> builds on <a href="#preview-functions">rule functions</a>. Use <a href="examples/preview/InspectRule.java">InspectRule.java</a> to check which inputs and operations a rule references without supplying values or calling a function.</p>
+<div class="example-input"><strong>Input</strong> <code>units:IntegerType</code></div>
+<pre><code>FUNCTION twice(n:IntegerType) n * 2 ENDFUNCTION
+twice(units)</code></pre>
+<p>Compile once and read the immutable metadata. With 3 units the rule would return 6.</p>
+<pre><code>Expression expression = rules.compile(rule, Order.class).getExpression();
+ExpressionInfo info = expression.inspect();
+System.out.println(info.variables());
+System.out.println(info.functions());
+System.out.println(info.operations());
+System.out.println(info.returnType());</code></pre>
+<div class="output"><strong>Output</strong> <samp>[units] · [twice] · [FUNCTION, MUL] · IntegerType</samp></div>
+<p>Inspection includes both branches of a decision. The result type is <code>UnknownType</code> when static analysis cannot determine it.</p>
+</section>
+<section id="rule-errors" data-guide>
+<h2>Fix a misspelled field</h2>
+<p><b>Preview</b> <a href="https://github.com/dvare/dvare-framework/pull/103">Framework PR #103</a> suggests a field only when one close match stands out. The position is a zero-based character offset.</p>
+<div class="example-input"><strong>Input</strong> <code>code, units</code></div>
+<pre><code>TupleList(code,units) -&gt; sort(unts DESC)</code></pre>
+<div class="output"><strong>Output</strong> <samp>Unknown field 'unts'. Did you mean 'units'? Available fields: code, units at position 30</samp></div>
+<p>Correct the column to <code>units</code>. With the <a href="#data-types">sample orders</a>, the corrected rule returns <code>[3, 3, 1]</code>.</p>
+<pre><code>TupleList(code,units) -&gt; sort(units DESC) -&gt; select(units)</code></pre>
 </section>
 <section id="diagnostics" data-guide>
 <h2>Compiler diagnostics</h2>
@@ -1742,6 +1772,119 @@ total</code></pre>
 <div class="example-input"><strong>Input</strong> <code>[]</code></div>
 <div class="example-label">Rule</div>
 <pre><code>isEmpty([])</code></pre>
+<div class="output"><strong>Output</strong> <samp>true</samp></div>
+</article>
+</section>
+<section class="group" id="preview-functions"><h2>Rule functions preview</h2>
+<p>Requires <a href="https://github.com/dvare/dvare-framework/pull/100">framework PR #100</a>. Run these examples with <a href="examples/LanguageExamples.java">LanguageExamples.java</a>.</p>
+<p>Declare functions before the final expression. Each call gets fresh typed parameters. Functions can call earlier declarations in the same rule. Forward references and recursion are unsupported.</p>
+<article id="preview-rule-function" data-version="preview">
+<h3><a href="#preview-rule-function">Define a fee <code>FUNCTION</code></a></h3>
+<p>The body supplies the result. Changing units to 1 returns 10.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
+<div class="example-label">Rule</div>
+<pre><code>FUNCTION fee(n:IntegerType)
+  IF n &gt;= 3 THEN 5 ELSE 10 ENDIF
+ENDFUNCTION
+fee(units)</code></pre>
+<div class="output"><strong>Output</strong> <samp>5</samp></div>
+</article>
+<article id="preview-nested-calls" data-version="preview">
+<h3><a href="#preview-nested-calls">Combine two functions <code>ENDFUNCTION</code></a></h3>
+<p>Each argument runs once. Here the two arguments to combine are 6 and 7.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
+<div class="example-label">Rule</div>
+<pre><code>FUNCTION twice(n:IntegerType) n * 2 ENDFUNCTION
+FUNCTION combine(a:IntegerType,b:IntegerType) a + b ENDFUNCTION
+combine(twice(units), twice(3) + 1)</code></pre>
+<div class="output"><strong>Output</strong> <samp>13</samp></div>
+</article>
+</section>
+<section class="group" id="preview-fields"><h2>Field aggregations preview</h2>
+<p>Requires <a href="https://github.com/dvare/dvare-framework/pull/101">framework PR #101</a>. Run these examples with <a href="examples/AggregationExamples.java">AggregationExamples.java</a>.</p>
+<p>Use the sales batch from the <a href="#aggregation-preview">aggregation preview</a>. Named tuples use field names. Pairs use left and right. Triples also have middle. Direct Pair and Triple constructors accept a unique source column name.</p>
+<article id="preview-sum-by" data-version="preview">
+<h3><a href="#preview-sum-by">Total a column <code>sumBy</code></a> <b>Batch</b></h3>
+<p>The units field is the right column of this pair.</p>
+<div class="example-input"><strong>Input</strong> <code>units = [1, 2, 3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>Pair(category,units) -&gt; sumBy(units)</code></pre>
+<div class="output"><strong>Output</strong> <samp>6</samp></div>
+</article>
+<article id="preview-mean-by" data-version="preview">
+<h3><a href="#preview-mean-by">Average a column <code>meanBy</code></a> <b>Batch</b></h3>
+<p>Integer means truncate fractions. Decimal means use DECIMAL128.</p>
+<div class="example-input"><strong>Input</strong> <code>units = [1, 2, 3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>Triple(category,units,price) -&gt; meanBy(middle)</code></pre>
+<div class="output"><strong>Output</strong> <samp>2</samp></div>
+</article>
+<article id="preview-max-by" data-version="preview">
+<h3><a href="#preview-max-by">Read the highest-priced row <code>maxBy</code></a> <b>Batch</b></h3>
+<p>The maximum returns the complete row. Read its category with get.</p>
+<div class="example-input"><strong>Input</strong> <code>(category, price) = [(Books,10.00), (Games,null), (Books,20.00)]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>TupleList(category,price) -&gt; maxBy(price) -&gt; get('category')</code></pre>
+<div class="output"><strong>Output</strong> <samp>'Books'</samp></div>
+</article>
+<article id="preview-min-by" data-version="preview">
+<h3><a href="#preview-min-by">Read the smallest order <code>minBy</code></a> <b>Batch</b></h3>
+<p>Both extremes skip missing comparison values, choose the first tied row and return null if no row qualifies.</p>
+<div class="example-input"><strong>Input</strong> <code>(category, units) = [(Books,1), (Games,2), (Books,3)]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>Pair(category,units) -&gt; minBy(right) -&gt; getLeft()</code></pre>
+<div class="output"><strong>Output</strong> <samp>'Books'</samp></div>
+</article>
+<article id="preview-distinct-by" data-version="preview">
+<h3><a href="#preview-distinct-by">Keep one row per category <code>distinctBy</code></a> <b>Batch</b></h3>
+<p>The first Books row contributes 1. The later Books row is skipped.</p>
+<div class="example-input"><strong>Input</strong> <code>(category, units) = [(Books,1), (Games,2), (Books,3)]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>TupleList(category,units) -&gt; distinctBy(category) -&gt; select(units)</code></pre>
+<div class="output"><strong>Output</strong> <samp>[1, 2]</samp></div>
+</article>
+<article id="preview-count-by" data-version="preview">
+<h3><a href="#preview-count-by">Count each category <code>countBy</code></a> <b>Batch</b></h3>
+<p>Each group is a tuple with key and count. The first key is Books, followed by Games.</p>
+<div class="example-input"><strong>Input</strong> <code>category = [Books, Games, Books]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>TupleList(category,units) -&gt; countBy(category) -&gt; select(count)</code></pre>
+<div class="output"><strong>Output</strong> <samp>[2, 1]</samp></div>
+</article>
+</section>
+<section class="group" id="preview-ranges"><h2>Integer ranges preview</h2>
+<p>Requires <a href="https://github.com/dvare/dvare-framework/pull/102">framework PR #102</a>. Run these examples with <a href="examples/LanguageExamples.java">LanguageExamples.java</a>.</p>
+<p>Both bounds are included. Use integer literals or fields. Ranges are limited to one million items.</p>
+<article id="preview-range" data-version="preview">
+<h3><a href="#preview-range">Build a list <code>..</code></a></h3>
+<p>The upper bound comes from the current order.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
+<div class="example-label">Rule</div>
+<pre><code>1..units</code></pre>
+<div class="output"><strong>Output</strong> <samp>[1, 2, 3]</samp></div>
+</article>
+<article id="preview-descending-range" data-version="preview">
+<h3><a href="#preview-descending-range">Count down <code>..</code></a></h3>
+<p>A higher starting value counts down by one.</p>
+<div class="example-input"><strong>Input</strong> <code>start = 3, end = 1</code></div>
+<div class="example-label">Rule</div>
+<pre><code>3..1</code></pre>
+<div class="output"><strong>Output</strong> <samp>[3, 2, 1]</samp></div>
+</article>
+<article id="preview-range-sum" data-version="preview">
+<h3><a href="#preview-range-sum">Sum a range <code>sum</code></a></h3>
+<p>The resulting list supports the existing list operations.</p>
+<div class="example-input"><strong>Input</strong> <code>1 through 100</code></div>
+<div class="example-label">Rule</div>
+<pre><code>(1..100) -&gt; sum()</code></pre>
+<div class="output"><strong>Output</strong> <samp>5050</samp></div>
+</article>
+<article id="preview-range-in" data-version="preview">
+<h3><a href="#preview-range-in">Check membership <code>IN</code></a></h3>
+<p>The last endpoint belongs to the range.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
+<div class="example-label">Rule</div>
+<pre><code>units IN 1..3</code></pre>
 <div class="output"><strong>Output</strong> <samp>true</samp></div>
 </article>
 </section>

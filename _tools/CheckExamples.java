@@ -42,7 +42,7 @@ public class CheckExamples {
             }
             Object result;
             if (language) {
-                result = LanguageExamples.run(expression);
+                result = article.contains(">Batch<") ? AggregationExamples.run(expression) : LanguageExamples.run(expression);
             } else if (upcoming) {
                 result = AggregationExamples.run(expression);
             } else if (id.equals("function")) {
@@ -56,7 +56,7 @@ public class CheckExamples {
             }
             checked++;
         }
-        if (checked != (preview ? 148 : includeUpcoming ? 118 : 109)) {
+        if (checked != (preview ? 160 : includeUpcoming ? 118 : 109)) {
             throw new AssertionError("Unexpected example count " + checked);
         }
         System.out.println(checked + " examples passed");
