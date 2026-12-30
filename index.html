@@ -1632,22 +1632,22 @@ ELSE 0 END</code></pre>
 <section class="group" id="preview-local-variables"><h2>Local variables preview</h2>
 <p>Requires <a href="https://github.com/dvare/dvare-framework/pull/97">framework PR #97</a>. Run these rules with <a href="examples/LanguageExamples.java">LanguageExamples.java</a> on a build that includes the change.</p>
 <article id="preview-let" data-version="preview">
-<h3><a href="#preview-let">Reuse a calculated value <code>LET</code></a></h3>
-<p>Each declaration runs once per evaluation. Later declarations can use earlier ones. RETURN supplies the result.</p>
+<h3><a href="#preview-let">Reuse a calculated value <code>def</code> and <code>let</code></a></h3>
+<p>Use <code>def</code> or <code>let</code> interchangeably. Separate statements with <code>;</code>. The final expression supplies the result.</p>
 <div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
 <div class="example-label">Rule</div>
-<pre><code>LET total := units * 10
-LET fee := total / 10
-RETURN total + fee</code></pre>
+<pre><code>def total := units * 10;
+let fee := total / 10;
+total + fee</code></pre>
 <div class="output"><strong>Output</strong> <samp>33</samp></div>
 </article>
-<article id="preview-return" data-version="preview">
-<h3><a href="#preview-return">Specify a local type <code>RETURN</code></a></h3>
-<p>Use a type annotation when inference needs help. Start the rule with LET and choose names that do not shadow inputs.</p>
+<article id="preview-typed-binding" data-version="preview">
+<h3><a href="#preview-typed-binding">Specify a local type <code>let</code></a></h3>
+<p>Specify the type when the parser cannot infer it. Each evaluation gets fresh local values. Use <code>:=</code> without a declaration to update a variable.</p>
 <div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
 <div class="example-label">Rule</div>
-<pre><code>LET total:IntegerType := units * 10
-RETURN total</code></pre>
+<pre><code>let total:IntegerType := units * 10;
+total</code></pre>
 <div class="output"><strong>Output</strong> <samp>30</samp></div>
 </article>
 </section>

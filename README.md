@@ -27,7 +27,7 @@ The checker supports three sets of examples.
 | `CheckExamples 4.1` | 4.1 with aggregations | 118 |
 | `CheckExamples preview` | 4.1 with aggregations and framework PRs #94–98 | 145 |
 
-[LanguageExamples.java](examples/LanguageExamples.java) uses an order with three units, code A12 and a customer whose address is missing. With the preview classes on the classpath, run a single example with `java -cp "$out:$CP" LanguageExamples "LET total := units * 10 RETURN total"`. It prints `30`.
+[LanguageExamples.java](examples/LanguageExamples.java) uses an order with three units, code A12 and a customer whose address is missing. With the preview classes on the classpath, run a single example with `java -cp "$out:$CP" LanguageExamples "def total := units * 10; total"`. It prints `30`.
 
 The checker reads the first code block and the sample result in each reference article. Run it only on trusted changes since expressions can invoke Java methods.
 
