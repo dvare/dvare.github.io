@@ -47,10 +47,17 @@
 <a href="#tuples">Tuples</a>
 <a href="#pairs-and-triples">Pairs and triples</a>
 
+<h3>Language preview</h3>
+<a href="#preview-text">Text</a>
+<a href="#preview-lists">Lists</a>
+<a href="#preview-decisions">Decisions</a>
+<a href="#preview-local-variables">Local variables</a>
+<a href="#preview-null-handling">Null handling</a>
 <h3>Java samples</h3>
 <a href="examples/FirstRule.java">FirstRule.java</a>
 <a href="examples/Order.java">Order.java</a>
 <a href="examples/OrderFunctions.java">OrderFunctions.java</a>
+<a href="examples/LanguageExamples.java">LanguageExamples.java</a>
 </nav>
 <main>
 <div id="intro">
@@ -387,7 +394,7 @@ public class CompileDiagnostics {
 </div>
 <section id="type-operations">
 <small>Language reference</small><h2>Operation examples</h2>
-<p>Run expressions with <a href="examples/Order.java">Order.java</a>. Only <a href="#function">fun</a> needs the separate <a href="#function-invocation">function example</a>. Results use the <a href="#data-types">sample orders</a>. All reference examples use <a href="#dependency">Dvare Framework 4.0</a>.</p>
+<p>Run expressions with <a href="examples/Order.java">Order.java</a>. Only <a href="#function">fun</a> needs the separate <a href="#function-invocation">function example</a>. Results use the <a href="#data-types">sample orders</a>. Unmarked examples use <a href="#dependency">Dvare Framework 4.0</a>. The <a href="#aggregation-preview">aggregation preview</a> and <a href="#preview-text">language previews</a> require newer builds.</p>
 </section>
 <div id="results" role="status"></div>
 <section class="group" id="null-handling"><h2>Null handling</h2>
@@ -1453,6 +1460,246 @@ collect(tmp.orders, row | row.units * 2)</code></pre>
 <pre><code>Triple(code,units,price) -&gt; middles()</code></pre>
 <div class="output"><strong>Output</strong> <samp>[3, 1, 3]</samp></div>
 <div class="aliases">Tokens <code>Middles</code></div>
+</article>
+</section>
+<section class="group" id="preview-text"><h2>Text preview</h2>
+<p>Requires <a href="https://github.com/dvare/dvare-framework/pull/94">framework PR #94</a>. Run these rules with <a href="examples/LanguageExamples.java">LanguageExamples.java</a> on a build that includes the change.</p>
+<article id="preview-capitalize" data-version="preview">
+<h3><a href="#preview-capitalize">Capitalize the first letter <code>capitalize</code></a></h3>
+<p>Only the first character changes.</p>
+<div class="example-input"><strong>Input</strong> <code>'hello world'</code></div>
+<div class="example-label">Rule</div>
+<pre><code>'hello world' -&gt; capitalize()</code></pre>
+<div class="output"><strong>Output</strong> <samp>'Hello world'</samp></div>
+</article>
+<article id="preview-titlecase" data-version="preview">
+<h3><a href="#preview-titlecase">Capitalize each word <code>titleCase</code></a></h3>
+<p>Whitespace separates words. Spacing and the rest of each word stay intact.</p>
+<div class="example-input"><strong>Input</strong> <code>'hello world'</code></div>
+<div class="example-label">Rule</div>
+<pre><code>'hello world' -&gt; titleCase()</code></pre>
+<div class="output"><strong>Output</strong> <samp>'Hello World'</samp></div>
+</article>
+<article id="preview-wordcount" data-version="preview">
+<h3><a href="#preview-wordcount">Count words <code>wordCount</code></a></h3>
+<p>Repeated spaces count as a single boundary. Blank text has zero words.</p>
+<div class="example-input"><strong>Input</strong> <code>'one  two three'</code></div>
+<div class="example-label">Rule</div>
+<pre><code>'one  two three' -&gt; wordCount()</code></pre>
+<div class="output"><strong>Output</strong> <samp>3</samp></div>
+</article>
+<article id="preview-repeat" data-version="preview">
+<h3><a href="#preview-repeat">Repeat text <code>repeat</code></a></h3>
+<p>Use a nonnegative integer. Repeated text is limited to one million UTF-16 code units.</p>
+<div class="example-input"><strong>Input</strong> <code>'ab', count = 3</code></div>
+<div class="example-label">Rule</div>
+<pre><code>'ab' -&gt; repeat(3)</code></pre>
+<div class="output"><strong>Output</strong> <samp>'ababab'</samp></div>
+</article>
+<article id="preview-padleft" data-version="preview">
+<h3><a href="#preview-padleft">Pad to a minimum width <code>padLeft</code></a></h3>
+<p>Supply a single padding character. Longer strings stay intact.</p>
+<div class="example-input"><strong>Input</strong> <code>'42', width = 5, fill = '0'</code></div>
+<div class="example-label">Rule</div>
+<pre><code>'42' -&gt; padLeft(5,'0')</code></pre>
+<div class="output"><strong>Output</strong> <samp>'00042'</samp></div>
+</article>
+<article id="preview-matches" data-version="preview">
+<h3><a href="#preview-matches">Match a whole string <code>matches</code></a></h3>
+<p>Use a Java regular expression as a string. The pattern must match the entire input.</p>
+<div class="example-input"><strong>Input</strong> <code>'abc123', pattern = '[a-z]+[0-9]+'</code></div>
+<div class="example-label">Rule</div>
+<pre><code>'abc123' -&gt; matches('[a-z]+[0-9]+')</code></pre>
+<div class="output"><strong>Output</strong> <samp>true</samp></div>
+</article>
+<article id="preview-substringbefore" data-version="preview">
+<h3><a href="#preview-substringbefore">Read the prefix <code>substringBefore</code></a></h3>
+<p>Take the text before the first delimiter. A missing delimiter returns the original string.</p>
+<div class="example-input"><strong>Input</strong> <code>'A12-US', delimiter = '-'</code></div>
+<div class="example-label">Rule</div>
+<pre><code>'A12-US' -&gt; substringBefore('-')</code></pre>
+<div class="output"><strong>Output</strong> <samp>'A12'</samp></div>
+</article>
+<article id="preview-substringafter" data-version="preview">
+<h3><a href="#preview-substringafter">Read the suffix <code>substringAfter</code></a></h3>
+<p>Take the text after the first delimiter. A missing delimiter returns the original string.</p>
+<div class="example-input"><strong>Input</strong> <code>'A12-US', delimiter = '-'</code></div>
+<div class="example-label">Rule</div>
+<pre><code>'A12-US' -&gt; substringAfter('-')</code></pre>
+<div class="output"><strong>Output</strong> <samp>'US'</samp></div>
+</article>
+</section>
+<section class="group" id="preview-lists"><h2>Lists preview</h2>
+<p>Requires <a href="https://github.com/dvare/dvare-framework/pull/95">framework PR #95</a>. Run these rules with <a href="examples/LanguageExamples.java">LanguageExamples.java</a> on a build that includes the change.</p>
+<article id="preview-findfirst" data-version="preview">
+<h3><a href="#preview-findfirst">Find the first match <code>findFirst</code></a></h3>
+<p>In a literal list, x represents the current item. A search with no match returns null.</p>
+<div class="example-input"><strong>Input</strong> <code>[1,2,3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[1,2,3] -&gt; findFirst(x &gt; 1)</code></pre>
+<div class="output"><strong>Output</strong> <samp>2</samp></div>
+</article>
+<article id="preview-findlast" data-version="preview">
+<h3><a href="#preview-findlast">Find the last match <code>findLast</code></a></h3>
+<p>Search backward and stop at the first match. A search with no match returns null.</p>
+<div class="example-input"><strong>Input</strong> <code>[1,2,3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[1,2,3] -&gt; findLast(x &gt; 1)</code></pre>
+<div class="output"><strong>Output</strong> <samp>3</samp></div>
+</article>
+<article id="preview-partition" data-version="preview">
+<h3><a href="#preview-partition">Split by a condition <code>partition</code></a></h3>
+<p>Matching items come first. Both groups preserve the original order.</p>
+<div class="example-input"><strong>Input</strong> <code>[1,2,3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[1,2,3] -&gt; partition(x &gt; 1)</code></pre>
+<div class="output"><strong>Output</strong> <samp>[[2, 3], [1]]</samp></div>
+</article>
+<article id="preview-flatten" data-version="preview">
+<h3><a href="#preview-flatten">Remove one level of nesting <code>flatten</code></a></h3>
+<p>Empty inner lists contribute no items.</p>
+<div class="example-input"><strong>Input</strong> <code>[[1,2],[],[3,4]]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[[1,2],[],[3,4]] -&gt; flatten()</code></pre>
+<div class="output"><strong>Output</strong> <samp>[1, 2, 3, 4]</samp></div>
+</article>
+<article id="preview-reverse" data-version="preview">
+<h3><a href="#preview-reverse">Reverse the order <code>reverse</code></a></h3>
+<p>Return a reversed copy of the input.</p>
+<div class="example-input"><strong>Input</strong> <code>[1,2,3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[1,2,3] -&gt; reverse()</code></pre>
+<div class="output"><strong>Output</strong> <samp>[3, 2, 1]</samp></div>
+</article>
+<article id="preview-indexof" data-version="preview">
+<h3><a href="#preview-indexof">Find a position <code>indexOf</code></a></h3>
+<p>Alias for itemPosition. Positions start at 1 and a missing value returns 0.</p>
+<div class="example-input"><strong>Input</strong> <code>[10,20,30], target = 20</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[10,20,30] -&gt; indexOf(20)</code></pre>
+<div class="output"><strong>Output</strong> <samp>2</samp></div>
+</article>
+<article id="preview-anymatch" data-version="preview">
+<h3><a href="#preview-anymatch">Test a literal list <code>anyMatch</code></a></h3>
+<p>The existing anyMatch operation accepts x in a literal list predicate.</p>
+<div class="example-input"><strong>Input</strong> <code>[1,2,3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[1,2,3] -&gt; anyMatch(x &gt; 2)</code></pre>
+<div class="output"><strong>Output</strong> <samp>true</samp></div>
+</article>
+<article id="preview-nonematch" data-version="preview">
+<h3><a href="#preview-nonematch">Exclude matches <code>noneMatch</code></a></h3>
+<p>The result is true when no item satisfies the condition.</p>
+<div class="example-input"><strong>Input</strong> <code>[1,2,3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[1,2,3] -&gt; noneMatch(x &lt; 0)</code></pre>
+<div class="output"><strong>Output</strong> <samp>true</samp></div>
+</article>
+</section>
+<section class="group" id="preview-decisions"><h2>Decisions preview</h2>
+<p>Requires <a href="https://github.com/dvare/dvare-framework/pull/96">framework PR #96</a>. Run these rules with <a href="examples/LanguageExamples.java">LanguageExamples.java</a> on a build that includes the change.</p>
+<article id="preview-case" data-version="preview">
+<h3><a href="#preview-case">Choose by condition <code>CASE</code></a></h3>
+<p>Test conditions in order. Only the first matching result runs.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
+<div class="example-label">Rule</div>
+<pre><code>CASE
+  WHEN units &gt;= 5 THEN 'large'
+  WHEN units &gt;= 2 THEN 'medium'
+  ELSE 'small'
+END</code></pre>
+<div class="output"><strong>Output</strong> <samp>'medium'</samp></div>
+</article>
+<article id="preview-case-value" data-version="preview">
+<h3><a href="#preview-case-value">Choose by value <code>CASE value</code></a></h3>
+<p>Evaluate the selector once. With no match and no ELSE, the result is null.</p>
+<div class="example-input"><strong>Input</strong> <code>code = 'A12'</code></div>
+<div class="example-label">Rule</div>
+<pre><code>CASE code WHEN 'A12' THEN 'priority' ELSE 'standard' END</code></pre>
+<div class="output"><strong>Output</strong> <samp>'priority'</samp></div>
+</article>
+<article id="preview-nested-case" data-version="preview">
+<h3><a href="#preview-nested-case">Choose within a branch <code>Nested CASE</code></a></h3>
+<p>Close each CASE with its own END.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3, code = 'A12'</code></div>
+<div class="example-label">Rule</div>
+<pre><code>CASE WHEN units &gt; 1 THEN
+  CASE code WHEN 'A12' THEN 10 ELSE 5 END
+ELSE 0 END</code></pre>
+<div class="output"><strong>Output</strong> <samp>10</samp></div>
+</article>
+</section>
+<section class="group" id="preview-local-variables"><h2>Local variables preview</h2>
+<p>Requires <a href="https://github.com/dvare/dvare-framework/pull/97">framework PR #97</a>. Run these rules with <a href="examples/LanguageExamples.java">LanguageExamples.java</a> on a build that includes the change.</p>
+<article id="preview-let" data-version="preview">
+<h3><a href="#preview-let">Reuse a calculated value <code>LET</code></a></h3>
+<p>Each declaration runs once per evaluation. Later declarations can use earlier ones. RETURN supplies the result.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
+<div class="example-label">Rule</div>
+<pre><code>LET total := units * 10
+LET fee := total / 10
+RETURN total + fee</code></pre>
+<div class="output"><strong>Output</strong> <samp>33</samp></div>
+</article>
+<article id="preview-return" data-version="preview">
+<h3><a href="#preview-return">Specify a local type <code>RETURN</code></a></h3>
+<p>Use a type annotation when inference needs help. Start the rule with LET and choose names that do not shadow inputs.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
+<div class="example-label">Rule</div>
+<pre><code>LET total:IntegerType := units * 10
+RETURN total</code></pre>
+<div class="output"><strong>Output</strong> <samp>30</samp></div>
+</article>
+</section>
+<section class="group" id="preview-null-handling"><h2>Null handling preview</h2>
+<p>Requires <a href="https://github.com/dvare/dvare-framework/pull/98">framework PR #98</a>. Run these rules with <a href="examples/LanguageExamples.java">LanguageExamples.java</a> on a build that includes the change.</p>
+<article id="preview-fallback" data-version="preview">
+<h3><a href="#preview-fallback">Choose a fallback <code>??</code></a></h3>
+<p>The fallback runs only for null. Zero, false and empty text are preserved.</p>
+<div class="example-input"><strong>Input</strong> <code>null, fallback = 5</code></div>
+<div class="example-label">Rule</div>
+<pre><code>null ?? 5</code></pre>
+<div class="output"><strong>Output</strong> <samp>5</samp></div>
+</article>
+<article id="preview-navigation" data-version="preview">
+<h3><a href="#preview-navigation">Read a nested field safely <code>?.</code></a></h3>
+<p>A missing customer or address yields null. The fallback supplies a display value.</p>
+<div class="example-input"><strong>Input</strong> <code>customer.address = null</code></div>
+<div class="example-label">Rule</div>
+<pre><code>customer?.address?.city ?? 'Unknown'</code></pre>
+<div class="output"><strong>Output</strong> <samp>'Unknown'</samp></div>
+</article>
+<article id="preview-dropnulls" data-version="preview">
+<h3><a href="#preview-dropnulls">Remove missing items <code>dropNulls</code></a></h3>
+<p>Preserve the order and duplicates of the remaining values.</p>
+<div class="example-input"><strong>Input</strong> <code>[1,null,1,2]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[1,null,1,2] -&gt; dropNulls()</code></pre>
+<div class="output"><strong>Output</strong> <samp>[1, 1, 2]</samp></div>
+</article>
+<article id="preview-isnull" data-version="preview">
+<h3><a href="#preview-isnull">Check a missing value <code>isNull</code></a></h3>
+<p>The function form also accepts an expression.</p>
+<div class="example-input"><strong>Input</strong> <code>null</code></div>
+<div class="example-label">Rule</div>
+<pre><code>isNull(null)</code></pre>
+<div class="output"><strong>Output</strong> <samp>true</samp></div>
+</article>
+<article id="preview-isblank" data-version="preview">
+<h3><a href="#preview-isblank">Check whitespace <code>isBlank</code></a></h3>
+<p>Null, empty and whitespace-only strings are blank.</p>
+<div class="example-input"><strong>Input</strong> <code>'   '</code></div>
+<div class="example-label">Rule</div>
+<pre><code>isBlank('   ')</code></pre>
+<div class="output"><strong>Output</strong> <samp>true</samp></div>
+</article>
+<article id="preview-isempty" data-version="preview">
+<h3><a href="#preview-isempty">Check an empty list <code>isEmpty</code></a></h3>
+<p>Use the function form or the existing list chain syntax.</p>
+<div class="example-input"><strong>Input</strong> <code>[]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>isEmpty([])</code></pre>
+<div class="output"><strong>Output</strong> <samp>true</samp></div>
 </article>
 </section>
 <footer>Dvare Framework · <a href="https://github.com/dvare/dvare.github.io/issues">Report a documentation issue</a></footer>

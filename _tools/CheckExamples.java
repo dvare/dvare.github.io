@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 
 /** Check the actual snippets rendered in index.html against the sample model. */
 public class CheckExamples {
-    private static final Pattern ARTICLE = Pattern.compile("<article id=\"([^\"]+)\"( data-version=\"4\\.1\")?>(.*?)</article>", Pattern.DOTALL);
+    private static final Pattern ARTICLE = Pattern.compile("<article id=\"([^\"]+)\"( data-version=\"(?:4\\.1|preview)\")?>(.*?)</article>", Pattern.DOTALL);
 
     private static String text(String html, String tag) {
         int start = html.indexOf("<" + tag + ">");
@@ -19,18 +19,20 @@ public class CheckExamples {
     }
 
     public static void main(String[] args) throws Exception {
-        boolean includeUpcoming = args.length == 1 && "4.1".equals(args[0]);
+        boolean preview = args.length == 1 && "preview".equals(args[0]);
+        boolean includeUpcoming = preview || args.length == 1 && "4.1".equals(args[0]);
         Matcher articles = ARTICLE.matcher(Files.readString(Path.of("index.html")));
         int checked = 0;
         while (articles.find()) {
             String id = articles.group(1);
             boolean upcoming = articles.group(2) != null;
+            boolean language = upcoming && articles.group(2).contains("preview");
             String article = articles.group(3);
             if (!article.contains("class=\"example-input\"><strong>Input</strong>")
                     || !article.contains("class=\"output\"><strong>Output</strong>")) {
                 throw new AssertionError(id + " needs a visible input and output");
             }
-            if (upcoming && !includeUpcoming) {
+            if ((language && !preview) || (upcoming && !includeUpcoming)) {
                 continue;
             }
             String expression = text(article.substring(article.indexOf("<pre>")), "code");
@@ -39,7 +41,9 @@ public class CheckExamples {
                 expected = LocalDate.now().toString();
             }
             Object result;
-            if (upcoming) {
+            if (language) {
+                result = LanguageExamples.run(expression);
+            } else if (upcoming) {
                 result = AggregationExamples.run(expression);
             } else if (id.equals("function")) {
                 result = OrderFunctions.run(expression);
@@ -52,7 +56,7 @@ public class CheckExamples {
             }
             checked++;
         }
-        if (checked != (includeUpcoming ? 118 : 109)) {
+        if (checked != (preview ? 145 : includeUpcoming ? 118 : 109)) {
             throw new AssertionError("Unexpected example count " + checked);
         }
         System.out.println(checked + " examples passed");
