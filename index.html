@@ -77,14 +77,14 @@
 <section id="dependency">
 <small>01 / Installation</small>
 <h2>Add Dvare to your project</h2>
-<p>Use <a href="https://central.sonatype.com/artifact/org.dvare/dvare-framework/4.0">Dvare Framework 4.0 from Maven Central</a>. Use JDK 17 or later. Add this dependency inside your Maven <code>dependencies</code> element or use the Gradle equivalent.</p>
+<p>Use JDK 17 or later. Replace <code>latest</code> in the Maven or Gradle example with the current <a href="https://central.sonatype.com/artifact/org.dvare/dvare-framework">Dvare Framework release number from Maven Central</a>.</p>
 <div class="snippet"><div class="tabs"><button aria-pressed="true" data-target="maven">Maven</button><button aria-pressed="false" data-target="gradle">Gradle</button></div>
 <pre id="maven"><code>&lt;dependency&gt;
     &lt;groupId&gt;org.dvare&lt;/groupId&gt;
     &lt;artifactId&gt;dvare-framework&lt;/artifactId&gt;
-    &lt;version&gt;4.0&lt;/version&gt;
+    &lt;version&gt;latest&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
-<pre id="gradle"><code>implementation("org.dvare:dvare-framework:4.0")</code></pre></div>
+<pre id="gradle"><code>implementation("org.dvare:dvare-framework:latest")</code></pre></div>
 </section>
 <section id="configuration">
 <small>02 / Quickstart</small>
@@ -352,17 +352,12 @@ public class ShippingFees {
 <h2>Dynamic Loader</h2>
 <p>Compile Java source at runtime and call the resulting classes in the same application. <a href="https://github.com/dvare/dynamic-loader">Dynamic Loader</a> accepts source strings and <code>.java</code> files. Use <code>addClasspath(URL)</code> to make a supporting JAR available to the compiler and class loader.</p>
 <h3>Install</h3>
-<p>Add <a href="https://central.sonatype.com/artifact/org.dvare/dynamic-loader/3.2">Dynamic Loader 3.2</a> to your Maven project. Run the example with JDK 21 so the Java compiler is available. For Java 25, use the current source build.</p>
+<p>Replace <code>latest</code> with the current <a href="https://central.sonatype.com/artifact/org.dvare/dynamic-loader">Dynamic Loader release number from Maven Central</a>. Run the examples with a JDK so the Java compiler is available.</p>
 <pre><code>&lt;dependency&gt;
     &lt;groupId&gt;org.dvare&lt;/groupId&gt;
     &lt;artifactId&gt;dynamic-loader&lt;/artifactId&gt;
-    &lt;version&gt;3.2&lt;/version&gt;
+    &lt;version&gt;latest&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
-<details><summary>Build from source for Java 25</summary>
-<p>Use JDK 25 to build and install the snapshot into your local Maven repository. Then set the dependency version to <code>3.3-SNAPSHOT</code>.</p>
-<pre><code>git clone https://github.com/dvare/dynamic-loader.git
-cd dynamic-loader
-mvn install</code></pre></details>
 <h3>Compile a source string</h3>
 <p>Save <a href="examples/dynamic-loader/CompileGreeting.java" download>CompileGreeting.java</a> in <code>src/main/java</code> and run its <code>main</code> method. <code>build()</code> returns the compiled classes by their fully qualified names. The example retrieves <code>example.Greeting</code> and calls its static method.</p>
 <pre><code>import java.util.Map;
@@ -419,13 +414,7 @@ System.out.println(info.returnType());</code></pre>
 </section>
 <section id="diagnostics" data-guide>
 <h2>Compiler diagnostics</h2>
-<p><b>Preview</b> Build <a href="https://github.com/dvare/dynamic-loader/pull/129">dynamic-loader #129</a> with JDK 21 and Maven. Set the dependency version in your application to <code>3.3-SNAPSHOT</code>.</p>
-<details><summary>Install this preview locally</summary>
-<pre><code>git clone https://github.com/dvare/dynamic-loader.git
-cd dynamic-loader
-git fetch origin pull/129/head
-git checkout --detach FETCH_HEAD
-mvn install</code></pre></details>
+<p>Use the <a href="#dynamic-loader">Dynamic Loader dependency</a> from the installation example.</p>
 <p>Run <a href="examples/dynamic-loader/CompileDiagnostics.java" download>CompileDiagnostics.java</a> to see where a compilation fails. Line 2 is missing a value after the equals sign.</p>
 <pre><code>import org.dvare.dynamic.compiler.CompilerDiagnostic;
 import org.dvare.dynamic.compiler.DynamicCompiler;
