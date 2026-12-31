@@ -27,6 +27,7 @@
 <a href="#dvare-example">Use cases</a>
 <a href="#named-tuples">Named tuples</a>
 <a href="#function-invocation">Custom functions</a>
+<a href="#package-functions">Package scanning</a>
 <a href="#value-operations">Null, text and decimals</a>
 <h3>Tools</h3>
 <a href="#dynamic-loader">Dynamic Loader</a>
@@ -256,22 +257,46 @@ plus.setParameters(Arrays.asList(DataType.IntegerType, DataType.IntegerType));
 config.registerFunction(plus);</code></pre>
 <p>Use this configuration to parse the expression below. The sample supplies <code>units = 3</code> through a <code>DataRow</code>, so adding 2 returns <strong>5</strong>. To call a method directly on a field, see <a href="#invoke">invoke</a>.</p>
 <pre><code>fun (plus, units, 2)</code></pre>
-<details><summary>Register a function by annotation</summary>
-<p>As an alternative to manual registration, put this class in <code>demo.functions</code> and create the configuration with <code>new RuleConfiguration("demo.functions")</code>. Use one registration method per function.</p>
+</section>
+<section id="package-functions" data-guide>
+<h2>Register Java functions by package</h2>
+<p>Pass the package name once. Dvare finds classes marked with <code>@FunctionService</code> and registers their public <code>@FunctionMethod</code> methods. You can skip manual <code>FunctionBinding</code> registration.</p>
+<pre><code>RuleConfiguration rules = new RuleConfiguration("demo.functions");</code></pre>
+<p>Save <a href="examples/demo/functions/ShippingFees.java" download>ShippingFees.java</a> in <code>src/main/java/demo/functions/</code> and run <code>demo.functions.ShippingFees</code> with Dvare 4.0 on the classpath.</p>
+<details><summary>Show the complete annotated service and runner</summary>
 <pre><code>package demo.functions;
 
 import org.dvare.annotations.FunctionMethod;
 import org.dvare.annotations.FunctionService;
+import org.dvare.binding.rule.RuleBinding;
+import org.dvare.config.RuleConfiguration;
 import org.dvare.expression.datatype.DataType;
 
 @FunctionService
-public class OrderFunctions {
-    @FunctionMethod(returnType = DataType.IntegerType,
-            parameters = {DataType.IntegerType, DataType.IntegerType})
-    public Integer plus(Integer a, Integer b) {
-        return a + b;
+public class ShippingFees {
+    public record Order(Integer units) {}
+
+    /** Charge 5 for orders below ten units. */
+    @FunctionMethod(parameters = {DataType.IntegerType}, returnType = DataType.IntegerType)
+    public Integer shippingFee(Integer units) {
+        return units &gt;= 10 ? 0 : 5;
+    }
+
+    /** Scan the package once and reuse the compiled rule for two orders. */
+    public static void main(String[] args) throws Exception {
+        RuleConfiguration rules = new RuleConfiguration("demo.functions");
+        RuleBinding fee = rules.compile("function(shippingFee, units)", Order.class);
+        System.out.println(rules.getEvaluator().evaluate(fee, new Order(2)));  // 5
+        System.out.println(rules.getEvaluator().evaluate(fee, new Order(10))); // 0
     }
 }</code></pre></details>
+<table><thead><tr><th>Input</th><th>Rule</th><th>Output</th></tr></thead>
+<tbody>
+<tr><td>units = 2</td><td><code>function(shippingFee, units)</code></td><td>5</td></tr>
+<tr><td>units = 10</td><td><code>function(shippingFee, units)</code></td><td>0</td></tr>
+</tbody></table>
+<p>The <a href="#preview-functions">preview</a> also supports <code>shippingFee(units)</code> with the same results.</p>
+<p>To scan more than one package, use <code>new RuleConfiguration("demo.functions", "demo.pricing")</code>. Keep method names unique across services. The scanner ignores later registrations with the same name.</p>
 </section>
 <section id="value-operations" data-guide>
 <h2>Null, text and decimal operations</h2>
