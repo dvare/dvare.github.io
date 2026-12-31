@@ -27,9 +27,12 @@
 <a href="#dvare-example">Use cases</a>
 <a href="#named-tuples">Named tuples</a>
 <a href="#function-invocation">Custom functions</a>
+<a href="#package-functions">Package scanning</a>
 <a href="#value-operations">Null, text and decimals</a>
 <h3>Tools</h3>
 <a href="#dynamic-loader">Dynamic Loader</a>
+<a href="#rule-inspection">Inspect a rule</a>
+<a href="#rule-errors">Field suggestions</a>
 <a href="#diagnostics">Compiler diagnostics</a>
 <h3>Reference</h3>
 <a href="#type-operations">All operations</a>
@@ -47,10 +50,20 @@
 <a href="#tuples">Tuples</a>
 <a href="#pairs-and-triples">Pairs and triples</a>
 
+<h3>Language preview</h3>
+<a href="#preview-text">Text</a>
+<a href="#preview-lists">Lists</a>
+<a href="#preview-decisions">IF vs CASE</a>
+<a href="#preview-local-variables">Local variables</a>
+<a href="#preview-null-handling">Null handling</a>
+<a href="#preview-functions">Rule functions</a>
+<a href="#preview-fields">Field aggregations</a>
+<a href="#preview-ranges">Integer ranges</a>
 <h3>Java samples</h3>
 <a href="examples/FirstRule.java">FirstRule.java</a>
 <a href="examples/Order.java">Order.java</a>
 <a href="examples/OrderFunctions.java">OrderFunctions.java</a>
+<a href="examples/LanguageExamples.java">LanguageExamples.java</a>
 </nav>
 <main>
 <div id="intro">
@@ -64,14 +77,14 @@
 <section id="dependency">
 <small>01 / Installation</small>
 <h2>Add Dvare to your project</h2>
-<p>Use <a href="https://central.sonatype.com/artifact/org.dvare/dvare-framework/4.0">Dvare Framework 4.0 from Maven Central</a>. Use JDK 17 or later. Add this dependency inside your Maven <code>dependencies</code> element or use the Gradle equivalent.</p>
+<p>Use JDK 17 or later. Replace <code>latest</code> in the Maven or Gradle example with the current <a href="https://central.sonatype.com/artifact/org.dvare/dvare-framework">Dvare Framework release number from Maven Central</a>.</p>
 <div class="snippet"><div class="tabs"><button aria-pressed="true" data-target="maven">Maven</button><button aria-pressed="false" data-target="gradle">Gradle</button></div>
 <pre id="maven"><code>&lt;dependency&gt;
     &lt;groupId&gt;org.dvare&lt;/groupId&gt;
     &lt;artifactId&gt;dvare-framework&lt;/artifactId&gt;
-    &lt;version&gt;4.0&lt;/version&gt;
+    &lt;version&gt;latest&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
-<pre id="gradle"><code>implementation("org.dvare:dvare-framework:4.0")</code></pre></div>
+<pre id="gradle"><code>implementation("org.dvare:dvare-framework:latest")</code></pre></div>
 </section>
 <section id="configuration">
 <small>02 / Quickstart</small>
@@ -230,6 +243,7 @@ ENDIF</code></pre>
 <section id="function-invocation">
 <small>06 / Optional</small>
 <h2>Register a Java function</h2>
+<p>On 4.0, call Java through <code>fun</code> or <code>function</code>. The <a href="#preview-functions">reusable functions preview</a> also accepts direct calls such as <code>plus(units, 2)</code>.</p>
 <p>Use <a href="examples/OrderFunctions.java" download>OrderFunctions.java</a> for the <a href="#function">fun</a> operation. Run this file on its own. The first rule and class mapping examples work without function registration.</p>
 <h3>Define the method</h3>
 <pre><code>public Integer plus(Integer a, Integer b) {
@@ -243,22 +257,46 @@ plus.setParameters(Arrays.asList(DataType.IntegerType, DataType.IntegerType));
 config.registerFunction(plus);</code></pre>
 <p>Use this configuration to parse the expression below. The sample supplies <code>units = 3</code> through a <code>DataRow</code>, so adding 2 returns <strong>5</strong>. To call a method directly on a field, see <a href="#invoke">invoke</a>.</p>
 <pre><code>fun (plus, units, 2)</code></pre>
-<details><summary>Register a function by annotation</summary>
-<p>As an alternative to manual registration, put this class in <code>demo.functions</code> and create the configuration with <code>new RuleConfiguration("demo.functions")</code>. Use one registration method per function.</p>
+</section>
+<section id="package-functions" data-guide>
+<h2>Register Java functions by package</h2>
+<p>Pass the package name once. Dvare finds classes marked with <code>@FunctionService</code> and registers their public <code>@FunctionMethod</code> methods. You can skip manual <code>FunctionBinding</code> registration.</p>
+<pre><code>RuleConfiguration rules = new RuleConfiguration("demo.functions");</code></pre>
+<p>Save <a href="examples/demo/functions/ShippingFees.java" download>ShippingFees.java</a> in <code>src/main/java/demo/functions/</code> and run <code>demo.functions.ShippingFees</code> with Dvare 4.0 on the classpath.</p>
+<details><summary>Show the complete annotated service and runner</summary>
 <pre><code>package demo.functions;
 
 import org.dvare.annotations.FunctionMethod;
 import org.dvare.annotations.FunctionService;
+import org.dvare.binding.rule.RuleBinding;
+import org.dvare.config.RuleConfiguration;
 import org.dvare.expression.datatype.DataType;
 
 @FunctionService
-public class OrderFunctions {
-    @FunctionMethod(returnType = DataType.IntegerType,
-            parameters = {DataType.IntegerType, DataType.IntegerType})
-    public Integer plus(Integer a, Integer b) {
-        return a + b;
+public class ShippingFees {
+    public record Order(Integer units) {}
+
+    /** Charge 5 for orders below ten units. */
+    @FunctionMethod(parameters = {DataType.IntegerType}, returnType = DataType.IntegerType)
+    public Integer shippingFee(Integer units) {
+        return units &gt;= 10 ? 0 : 5;
+    }
+
+    /** Scan the package once and reuse the compiled rule for two orders. */
+    public static void main(String[] args) throws Exception {
+        RuleConfiguration rules = new RuleConfiguration("demo.functions");
+        RuleBinding fee = rules.compile("function(shippingFee, units)", Order.class);
+        System.out.println(rules.getEvaluator().evaluate(fee, new Order(2)));  // 5
+        System.out.println(rules.getEvaluator().evaluate(fee, new Order(10))); // 0
     }
 }</code></pre></details>
+<table><thead><tr><th>Input</th><th>Rule</th><th>Output</th></tr></thead>
+<tbody>
+<tr><td>units = 2</td><td><code>function(shippingFee, units)</code></td><td>5</td></tr>
+<tr><td>units = 10</td><td><code>function(shippingFee, units)</code></td><td>0</td></tr>
+</tbody></table>
+<p>The <a href="#preview-functions">preview</a> also supports <code>shippingFee(units)</code> with the same results.</p>
+<p>To scan more than one package, use <code>new RuleConfiguration("demo.functions", "demo.pricing")</code>. Keep method names unique across services. The scanner ignores later registrations with the same name.</p>
 </section>
 <section id="value-operations" data-guide>
 <h2>Null, text and decimal operations</h2>
@@ -314,17 +352,12 @@ public class OrderFunctions {
 <h2>Dynamic Loader</h2>
 <p>Compile Java source at runtime and call the resulting classes in the same application. <a href="https://github.com/dvare/dynamic-loader">Dynamic Loader</a> accepts source strings and <code>.java</code> files. Use <code>addClasspath(URL)</code> to make a supporting JAR available to the compiler and class loader.</p>
 <h3>Install</h3>
-<p>Add <a href="https://central.sonatype.com/artifact/org.dvare/dynamic-loader/3.2">Dynamic Loader 3.2</a> to your Maven project. Run the example with JDK 21 so the Java compiler is available. For Java 25, use the current source build.</p>
+<p>Replace <code>latest</code> with the current <a href="https://central.sonatype.com/artifact/org.dvare/dynamic-loader">Dynamic Loader release number from Maven Central</a>. Run the examples with a JDK so the Java compiler is available.</p>
 <pre><code>&lt;dependency&gt;
     &lt;groupId&gt;org.dvare&lt;/groupId&gt;
     &lt;artifactId&gt;dynamic-loader&lt;/artifactId&gt;
-    &lt;version&gt;3.2&lt;/version&gt;
+    &lt;version&gt;latest&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
-<details><summary>Build from source for Java 25</summary>
-<p>Use JDK 25 to build and install the snapshot into your local Maven repository. Then set the dependency version to <code>3.3-SNAPSHOT</code>.</p>
-<pre><code>git clone https://github.com/dvare/dynamic-loader.git
-cd dynamic-loader
-mvn install</code></pre></details>
 <h3>Compile a source string</h3>
 <p>Save <a href="examples/dynamic-loader/CompileGreeting.java" download>CompileGreeting.java</a> in <code>src/main/java</code> and run its <code>main</code> method. <code>build()</code> returns the compiled classes by their fully qualified names. The example retrieves <code>example.Greeting</code> and calls its static method.</p>
 <pre><code>import java.util.Map;
@@ -354,15 +387,34 @@ public class CompileGreeting {
 <div class="output">Output <samp>Hello, Dvare!</samp></div>
 <p>Use Java source you trust. The compiled code runs with your application's permissions.</p>
 </section>
+<section id="rule-inspection" data-guide>
+<h2>Inspect a rule before evaluation</h2>
+<p><b>Preview</b> <a href="https://github.com/dvare/dvare-framework/pull/104">Framework PR #104</a> builds on <a href="#preview-functions">rule functions</a>. Use <a href="examples/preview/InspectRule.java">InspectRule.java</a> to check which inputs and operations a rule references without supplying values or calling a function.</p>
+<div class="example-input"><strong>Input</strong> <code>units:IntegerType</code></div>
+<pre><code>FUNCTION twice(n:IntegerType) n * 2 ENDFUNCTION
+twice(units)</code></pre>
+<p>Compile once and read the immutable metadata. With 3 units the rule would return 6.</p>
+<pre><code>Expression expression = rules.compile(rule, Order.class).getExpression();
+ExpressionInfo info = expression.inspect();
+System.out.println(info.variables());
+System.out.println(info.functions());
+System.out.println(info.operations());
+System.out.println(info.returnType());</code></pre>
+<div class="output"><strong>Output</strong> <samp>[units] · [twice] · [FUNCTION, MUL] · IntegerType</samp></div>
+<p>Inspection includes both branches of a decision. The result type is <code>UnknownType</code> when static analysis cannot determine it.</p>
+</section>
+<section id="rule-errors" data-guide>
+<h2>Fix a misspelled field</h2>
+<p><b>Preview</b> <a href="https://github.com/dvare/dvare-framework/pull/103">Framework PR #103</a> suggests a field only when one close match stands out. The position is a zero-based character offset.</p>
+<div class="example-input"><strong>Input</strong> <code>code, units</code></div>
+<pre><code>TupleList(code,units) -&gt; sort(unts DESC)</code></pre>
+<div class="output"><strong>Output</strong> <samp>Unknown field 'unts'. Did you mean 'units'? Available fields: code, units at position 30</samp></div>
+<p>Correct the column to <code>units</code>. With the <a href="#data-types">sample orders</a>, the corrected rule returns <code>[3, 3, 1]</code>.</p>
+<pre><code>TupleList(code,units) -&gt; sort(units DESC) -&gt; select(units)</code></pre>
+</section>
 <section id="diagnostics" data-guide>
 <h2>Compiler diagnostics</h2>
-<p><b>Preview</b> Build <a href="https://github.com/dvare/dynamic-loader/pull/129">dynamic-loader #129</a> with JDK 21 and Maven. Set the dependency version in your application to <code>3.3-SNAPSHOT</code>.</p>
-<details><summary>Install this preview locally</summary>
-<pre><code>git clone https://github.com/dvare/dynamic-loader.git
-cd dynamic-loader
-git fetch origin pull/129/head
-git checkout --detach FETCH_HEAD
-mvn install</code></pre></details>
+<p>Use the <a href="#dynamic-loader">Dynamic Loader dependency</a> from the installation example.</p>
 <p>Run <a href="examples/dynamic-loader/CompileDiagnostics.java" download>CompileDiagnostics.java</a> to see where a compilation fails. Line 2 is missing a value after the equals sign.</p>
 <pre><code>import org.dvare.dynamic.compiler.CompilerDiagnostic;
 import org.dvare.dynamic.compiler.DynamicCompiler;
@@ -387,7 +439,7 @@ public class CompileDiagnostics {
 </div>
 <section id="type-operations">
 <small>Language reference</small><h2>Operation examples</h2>
-<p>Run expressions with <a href="examples/Order.java">Order.java</a>. Only <a href="#function">fun</a> needs the separate <a href="#function-invocation">function example</a>. Results use the <a href="#data-types">sample orders</a>. All reference examples use <a href="#dependency">Dvare Framework 4.0</a>.</p>
+<p>Run expressions with <a href="examples/Order.java">Order.java</a>. Only <a href="#function">fun</a> needs the separate <a href="#function-invocation">function example</a>. Results use the <a href="#data-types">sample orders</a>. Unmarked examples use <a href="#dependency">Dvare Framework 4.0</a>. The <a href="#aggregation-preview">aggregation preview</a> and <a href="#preview-text">language previews</a> require newer builds.</p>
 </section>
 <div id="results" role="status"></div>
 <section class="group" id="null-handling"><h2>Null handling</h2>
@@ -826,7 +878,7 @@ public class CompileDiagnostics {
 <section class="group" id="decisions"><h2>Decisions</h2>
 <article id="if">
 <h3><a href="#if">If-else decision <code>if … then … else … endif</code></a></h3>
-<p>Choose a shipping tier.</p>
+<p>Choose a shipping tier. See <a href="#preview-decisions">IF vs CASE</a> for a three-tier example.</p>
 <div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
 <div class="example-label">Rule</div>
 <pre><code>IF units &gt;= 3 THEN 'bulk' ELSE 'standard' ENDIF</code></pre>
@@ -1453,6 +1505,415 @@ collect(tmp.orders, row | row.units * 2)</code></pre>
 <pre><code>Triple(code,units,price) -&gt; middles()</code></pre>
 <div class="output"><strong>Output</strong> <samp>[3, 1, 3]</samp></div>
 <div class="aliases">Tokens <code>Middles</code></div>
+</article>
+</section>
+<section class="group" id="preview-text"><h2>Text preview</h2>
+<p>Requires <a href="https://github.com/dvare/dvare-framework/pull/94">framework PR #94</a>. Run these rules with <a href="examples/LanguageExamples.java">LanguageExamples.java</a> on a build that includes the change.</p>
+<article id="preview-capitalize" data-version="preview">
+<h3><a href="#preview-capitalize">Capitalize the first letter <code>capitalize</code></a></h3>
+<p>Only the first character changes.</p>
+<div class="example-input"><strong>Input</strong> <code>'hello world'</code></div>
+<div class="example-label">Rule</div>
+<pre><code>'hello world' -&gt; capitalize()</code></pre>
+<div class="output"><strong>Output</strong> <samp>'Hello world'</samp></div>
+</article>
+<article id="preview-titlecase" data-version="preview">
+<h3><a href="#preview-titlecase">Capitalize each word <code>titleCase</code></a></h3>
+<p>Whitespace separates words. Spacing and the rest of each word stay intact.</p>
+<div class="example-input"><strong>Input</strong> <code>'hello world'</code></div>
+<div class="example-label">Rule</div>
+<pre><code>'hello world' -&gt; titleCase()</code></pre>
+<div class="output"><strong>Output</strong> <samp>'Hello World'</samp></div>
+</article>
+<article id="preview-wordcount" data-version="preview">
+<h3><a href="#preview-wordcount">Count words <code>wordCount</code></a></h3>
+<p>Repeated spaces count as a single boundary. Blank text has zero words.</p>
+<div class="example-input"><strong>Input</strong> <code>'one  two three'</code></div>
+<div class="example-label">Rule</div>
+<pre><code>'one  two three' -&gt; wordCount()</code></pre>
+<div class="output"><strong>Output</strong> <samp>3</samp></div>
+</article>
+<article id="preview-repeat" data-version="preview">
+<h3><a href="#preview-repeat">Repeat text <code>repeat</code></a></h3>
+<p>Use a nonnegative integer. Repeated text is limited to one million UTF-16 code units.</p>
+<div class="example-input"><strong>Input</strong> <code>'ab', count = 3</code></div>
+<div class="example-label">Rule</div>
+<pre><code>'ab' -&gt; repeat(3)</code></pre>
+<div class="output"><strong>Output</strong> <samp>'ababab'</samp></div>
+</article>
+<article id="preview-padleft" data-version="preview">
+<h3><a href="#preview-padleft">Pad to a minimum width <code>padLeft</code></a></h3>
+<p>Supply a single padding character. Longer strings stay intact.</p>
+<div class="example-input"><strong>Input</strong> <code>'42', width = 5, fill = '0'</code></div>
+<div class="example-label">Rule</div>
+<pre><code>'42' -&gt; padLeft(5,'0')</code></pre>
+<div class="output"><strong>Output</strong> <samp>'00042'</samp></div>
+</article>
+<article id="preview-matches" data-version="preview">
+<h3><a href="#preview-matches">Match a whole string <code>matches</code></a></h3>
+<p>Use a Java regular expression as a string. The pattern must match the entire input.</p>
+<div class="example-input"><strong>Input</strong> <code>'abc123', pattern = '[a-z]+[0-9]+'</code></div>
+<div class="example-label">Rule</div>
+<pre><code>'abc123' -&gt; matches('[a-z]+[0-9]+')</code></pre>
+<div class="output"><strong>Output</strong> <samp>true</samp></div>
+</article>
+<article id="preview-substringbefore" data-version="preview">
+<h3><a href="#preview-substringbefore">Read the prefix <code>substringBefore</code></a></h3>
+<p>Take the text before the first delimiter. A missing delimiter returns the original string.</p>
+<div class="example-input"><strong>Input</strong> <code>'A12-US', delimiter = '-'</code></div>
+<div class="example-label">Rule</div>
+<pre><code>'A12-US' -&gt; substringBefore('-')</code></pre>
+<div class="output"><strong>Output</strong> <samp>'A12'</samp></div>
+</article>
+<article id="preview-substringafter" data-version="preview">
+<h3><a href="#preview-substringafter">Read the suffix <code>substringAfter</code></a></h3>
+<p>Take the text after the first delimiter. A missing delimiter returns the original string.</p>
+<div class="example-input"><strong>Input</strong> <code>'A12-US', delimiter = '-'</code></div>
+<div class="example-label">Rule</div>
+<pre><code>'A12-US' -&gt; substringAfter('-')</code></pre>
+<div class="output"><strong>Output</strong> <samp>'US'</samp></div>
+</article>
+</section>
+<section class="group" id="preview-lists"><h2>Lists preview</h2>
+<p>Requires <a href="https://github.com/dvare/dvare-framework/pull/95">framework PR #95</a>. Run these rules with <a href="examples/LanguageExamples.java">LanguageExamples.java</a> on a build that includes the change.</p>
+<article id="preview-findfirst" data-version="preview">
+<h3><a href="#preview-findfirst">Find the first match <code>findFirst</code></a></h3>
+<p>In a literal list, x represents the current item. A search with no match returns null.</p>
+<div class="example-input"><strong>Input</strong> <code>[1,2,3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[1,2,3] -&gt; findFirst(x &gt; 1)</code></pre>
+<div class="output"><strong>Output</strong> <samp>2</samp></div>
+</article>
+<article id="preview-findlast" data-version="preview">
+<h3><a href="#preview-findlast">Find the last match <code>findLast</code></a></h3>
+<p>Search backward and stop at the first match. A search with no match returns null.</p>
+<div class="example-input"><strong>Input</strong> <code>[1,2,3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[1,2,3] -&gt; findLast(x &gt; 1)</code></pre>
+<div class="output"><strong>Output</strong> <samp>3</samp></div>
+</article>
+<article id="preview-partition" data-version="preview">
+<h3><a href="#preview-partition">Split by a condition <code>partition</code></a></h3>
+<p>Matching items come first. Both groups preserve the original order.</p>
+<div class="example-input"><strong>Input</strong> <code>[1,2,3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[1,2,3] -&gt; partition(x &gt; 1)</code></pre>
+<div class="output"><strong>Output</strong> <samp>[[2, 3], [1]]</samp></div>
+</article>
+<article id="preview-flatten" data-version="preview">
+<h3><a href="#preview-flatten">Remove one level of nesting <code>flatten</code></a></h3>
+<p>Empty inner lists contribute no items.</p>
+<div class="example-input"><strong>Input</strong> <code>[[1,2],[],[3,4]]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[[1,2],[],[3,4]] -&gt; flatten()</code></pre>
+<div class="output"><strong>Output</strong> <samp>[1, 2, 3, 4]</samp></div>
+</article>
+<article id="preview-reverse" data-version="preview">
+<h3><a href="#preview-reverse">Reverse the order <code>reverse</code></a></h3>
+<p>Return a reversed copy of the input.</p>
+<div class="example-input"><strong>Input</strong> <code>[1,2,3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[1,2,3] -&gt; reverse()</code></pre>
+<div class="output"><strong>Output</strong> <samp>[3, 2, 1]</samp></div>
+</article>
+<article id="preview-indexof" data-version="preview">
+<h3><a href="#preview-indexof">Find a position <code>indexOf</code></a></h3>
+<p>Alias for itemPosition. Positions start at 1 and a missing value returns 0.</p>
+<div class="example-input"><strong>Input</strong> <code>[10,20,30], target = 20</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[10,20,30] -&gt; indexOf(20)</code></pre>
+<div class="output"><strong>Output</strong> <samp>2</samp></div>
+</article>
+<article id="preview-anymatch" data-version="preview">
+<h3><a href="#preview-anymatch">Test a literal list <code>anyMatch</code></a></h3>
+<p>The existing anyMatch operation accepts x in a literal list predicate.</p>
+<div class="example-input"><strong>Input</strong> <code>[1,2,3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[1,2,3] -&gt; anyMatch(x &gt; 2)</code></pre>
+<div class="output"><strong>Output</strong> <samp>true</samp></div>
+</article>
+<article id="preview-nonematch" data-version="preview">
+<h3><a href="#preview-nonematch">Exclude matches <code>noneMatch</code></a></h3>
+<p>The result is true when no item satisfies the condition.</p>
+<div class="example-input"><strong>Input</strong> <code>[1,2,3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[1,2,3] -&gt; noneMatch(x &lt; 0)</code></pre>
+<div class="output"><strong>Output</strong> <samp>true</samp></div>
+</article>
+</section>
+<section class="group" id="preview-decisions"><h2>IF vs CASE</h2>
+<p>The CASE examples require <a href="https://github.com/dvare/dvare-framework/pull/96">framework PR #96</a>. Run these rules with <a href="examples/LanguageExamples.java">LanguageExamples.java</a> on a build that includes the change.</p>
+<p>Use <a href="#if">IF</a> for a yes-or-no decision. When several conditions can match, <code>CASE WHEN</code> puts them in priority order. To compare one value with several alternatives, use <code>CASE value</code>.</p>
+<p>Both forms run only the selected branch. With no matching branch and no <code>ELSE</code>, <code>IF</code> returns <code>false</code> and <code>CASE</code> returns <code>null</code>.</p>
+<article id="preview-if-tiers" data-version="preview">
+<h3><a href="#preview-if-tiers">Choose a size with <code>IF</code></a></h3>
+<p>Start with a single threshold. An extra ELSE IF adds the medium tier.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
+<div class="example-label">Rule</div>
+<pre><code>IF units &gt;= 5 THEN 'large'
+ELSE IF units &gt;= 2 THEN 'medium'
+ELSE 'small'
+ENDIF</code></pre>
+<div class="output"><strong>Output</strong> <samp>'medium'</samp></div>
+</article>
+<article id="preview-case" data-version="preview">
+<h3><a href="#preview-case">Choose the same size with <code>CASE WHEN</code></a></h3>
+<p>Check the largest threshold first. With 5 units both conditions match, so the first one wins.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
+<div class="example-label">Rule</div>
+<pre><code>CASE
+  WHEN units &gt;= 5 THEN 'large'
+  WHEN units &gt;= 2 THEN 'medium'
+  ELSE 'small'
+ENDCASE</code></pre>
+<div class="output"><strong>Output</strong> <samp>'medium'</samp></div>
+</article>
+<article id="preview-case-value" data-version="preview">
+<h3><a href="#preview-case-value">Choose by value <code>CASE value</code></a></h3>
+<p>Evaluate the selector once. With no match and no ELSE, the result is null.</p>
+<div class="example-input"><strong>Input</strong> <code>code = 'A12'</code></div>
+<div class="example-label">Rule</div>
+<pre><code>CASE code
+  WHEN 'A12' THEN 'priority'
+  WHEN 'B34' THEN 'express'
+  ELSE 'standard'
+ENDCASE</code></pre>
+<div class="output"><strong>Output</strong> <samp>'priority'</samp></div>
+</article>
+<article id="preview-nested-case" data-version="preview">
+<h3><a href="#preview-nested-case">Choose within a branch <code>Nested CASE</code></a></h3>
+<p>Close each CASE with its own ENDCASE.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3, code = 'A12'</code></div>
+<div class="example-label">Rule</div>
+<pre><code>CASE WHEN units &gt; 1 THEN
+  CASE code WHEN 'A12' THEN 10 ELSE 5 ENDCASE
+ELSE 0 ENDCASE</code></pre>
+<div class="output"><strong>Output</strong> <samp>10</samp></div>
+</article>
+<article id="preview-if-fee" data-version="preview">
+<h3><a href="#preview-if-fee">Assign a fee with <code>IF</code></a></h3>
+<p>One condition divides orders into two fee levels. The final expression reads the updated fee.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3, initial fee = 0</code></div>
+<div class="example-label">Rule</div>
+<pre><code>def fee := 0;
+IF units &gt;= 2 THEN fee := 5
+ELSE fee := 10
+ENDIF;
+fee</code></pre>
+<div class="output"><strong>Output</strong> <samp>5</samp></div>
+</article>
+<article id="preview-case-fee" data-version="preview">
+<h3><a href="#preview-case-fee">Assign a fee with <code>CASE</code></a></h3>
+<p>Add a free tier for five or more units. Only the first matching branch changes the fee.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3, initial fee = 0</code></div>
+<div class="example-label">Rule</div>
+<pre><code>def fee := 0;
+CASE
+  WHEN units &gt;= 5 THEN fee := 0
+  WHEN units &gt;= 2 THEN fee := 5
+  ELSE fee := 10
+ENDCASE;
+fee</code></pre>
+<div class="output"><strong>Output</strong> <samp>5</samp></div>
+</article>
+</section>
+<section class="group" id="preview-local-variables"><h2>Local variables preview</h2>
+<p>Requires <a href="https://github.com/dvare/dvare-framework/pull/97">framework PR #97</a>. Run these rules with <a href="examples/LanguageExamples.java">LanguageExamples.java</a> on a build that includes the change.</p>
+<article id="preview-let" data-version="preview">
+<h3><a href="#preview-let">Reuse a calculated value <code>def</code> and <code>let</code></a></h3>
+<p>Use <code>def</code> or <code>let</code> interchangeably. Separate statements with <code>;</code>. The final expression supplies the result.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
+<div class="example-label">Rule</div>
+<pre><code>def total := units * 10;
+let fee := total / 10;
+total + fee</code></pre>
+<div class="output"><strong>Output</strong> <samp>33</samp></div>
+</article>
+<article id="preview-typed-binding" data-version="preview">
+<h3><a href="#preview-typed-binding">Specify a local type <code>let</code></a></h3>
+<p>Specify the type when the parser cannot infer it. Each evaluation gets fresh local values. Use <code>:=</code> without a declaration to update a variable.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
+<div class="example-label">Rule</div>
+<pre><code>let total:IntegerType := units * 10;
+total</code></pre>
+<div class="output"><strong>Output</strong> <samp>30</samp></div>
+</article>
+</section>
+<section class="group" id="preview-null-handling"><h2>Null handling preview</h2>
+<p>Requires <a href="https://github.com/dvare/dvare-framework/pull/98">framework PR #98</a>. Run these rules with <a href="examples/LanguageExamples.java">LanguageExamples.java</a> on a build that includes the change.</p>
+<article id="preview-fallback" data-version="preview">
+<h3><a href="#preview-fallback">Choose a fallback <code>??</code></a></h3>
+<p>The fallback runs only for null. Zero, false and empty text are preserved.</p>
+<div class="example-input"><strong>Input</strong> <code>null, fallback = 5</code></div>
+<div class="example-label">Rule</div>
+<pre><code>null ?? 5</code></pre>
+<div class="output"><strong>Output</strong> <samp>5</samp></div>
+</article>
+<article id="preview-navigation" data-version="preview">
+<h3><a href="#preview-navigation">Read a nested field safely <code>?.</code></a></h3>
+<p>A missing customer or address yields null. The fallback supplies a display value.</p>
+<div class="example-input"><strong>Input</strong> <code>customer.address = null</code></div>
+<div class="example-label">Rule</div>
+<pre><code>customer?.address?.city ?? 'Unknown'</code></pre>
+<div class="output"><strong>Output</strong> <samp>'Unknown'</samp></div>
+</article>
+<article id="preview-dropnulls" data-version="preview">
+<h3><a href="#preview-dropnulls">Remove missing items <code>dropNulls</code></a></h3>
+<p>Preserve the order and duplicates of the remaining values.</p>
+<div class="example-input"><strong>Input</strong> <code>[1,null,1,2]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>[1,null,1,2] -&gt; dropNulls()</code></pre>
+<div class="output"><strong>Output</strong> <samp>[1, 1, 2]</samp></div>
+</article>
+<article id="preview-isnull" data-version="preview">
+<h3><a href="#preview-isnull">Check a missing value <code>isNull</code></a></h3>
+<p>The function form also accepts an expression.</p>
+<div class="example-input"><strong>Input</strong> <code>null</code></div>
+<div class="example-label">Rule</div>
+<pre><code>isNull(null)</code></pre>
+<div class="output"><strong>Output</strong> <samp>true</samp></div>
+</article>
+<article id="preview-isblank" data-version="preview">
+<h3><a href="#preview-isblank">Check whitespace <code>isBlank</code></a></h3>
+<p>Null, empty and whitespace-only strings are blank.</p>
+<div class="example-input"><strong>Input</strong> <code>'   '</code></div>
+<div class="example-label">Rule</div>
+<pre><code>isBlank('   ')</code></pre>
+<div class="output"><strong>Output</strong> <samp>true</samp></div>
+</article>
+<article id="preview-isempty" data-version="preview">
+<h3><a href="#preview-isempty">Check an empty list <code>isEmpty</code></a></h3>
+<p>Use the function form or the existing list chain syntax.</p>
+<div class="example-input"><strong>Input</strong> <code>[]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>isEmpty([])</code></pre>
+<div class="output"><strong>Output</strong> <samp>true</samp></div>
+</article>
+</section>
+<section class="group" id="preview-functions"><h2>Rule functions preview</h2>
+<p>Requires <a href="https://github.com/dvare/dvare-framework/pull/100">framework PR #100</a>. Run these examples with <a href="examples/LanguageExamples.java">LanguageExamples.java</a>.</p>
+<p>Declare functions before the final expression. Each call gets fresh typed parameters. Functions can call earlier declarations in the same rule. Forward references and recursion are unsupported.</p>
+<h3>Share functions across rules</h3>
+<p>Use <code>registerFunction</code> for a Java binding or a Dvare declaration. Here the Java method <code>subtotal</code> multiplies units by 20 and the Dvare function <code>fee</code> adds a delivery charge. Both are available to every rule compiled with this configuration.</p>
+<p>Direct calls such as <code>subtotal(units)</code> and legacy calls such as <code>function(subtotal, units)</code> return the same result. Use <code>registerFunctions</code> to load a group of Dvare declarations together. If one fails, the library stays unchanged. A declaration inside a rule stays private.</p>
+<pre><code>RuleConfiguration rules = new RuleConfiguration();
+FunctionBinding subtotal = new FunctionBinding("subtotal", new SharedFunctions(), IntegerType.class);
+subtotal.setParameters(List.of(DataType.IntegerType));
+rules.registerFunction(subtotal);
+rules.registerFunction(&quot;FUNCTION fee(n:IntegerType) IF n &gt;= 3 THEN 5 ELSE 10 ENDIF ENDFUNCTION&quot;);
+RuleBinding fee = rules.compile(&quot;fee(units)&quot;, Order.class);
+RuleBinding total = rules.compile(&quot;subtotal(units) + fee(units)&quot;, Order.class);</code></pre>
+<p>Run <a href="examples/preview/SharedFunctions.java">SharedFunctions.java</a> to evaluate the same two compiled rules for different orders.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3</code> then <code>units = 1</code></div>
+<div class="output"><strong>Output</strong> <samp>fee = 5, total = 65</samp> then <samp>fee = 10, total = 30</samp></div>
+<article id="preview-rule-function" data-version="preview">
+<h3><a href="#preview-rule-function">Define a fee <code>FUNCTION</code></a></h3>
+<p>The body supplies the result. Changing units to 1 returns 10.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
+<div class="example-label">Rule</div>
+<pre><code>FUNCTION fee(n:IntegerType)
+  IF n &gt;= 3 THEN 5 ELSE 10 ENDIF
+ENDFUNCTION
+fee(units)</code></pre>
+<div class="output"><strong>Output</strong> <samp>5</samp></div>
+</article>
+<article id="preview-nested-calls" data-version="preview">
+<h3><a href="#preview-nested-calls">Combine two functions <code>ENDFUNCTION</code></a></h3>
+<p>Each argument runs once. Here the two arguments to combine are 6 and 7.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
+<div class="example-label">Rule</div>
+<pre><code>FUNCTION twice(n:IntegerType) n * 2 ENDFUNCTION
+FUNCTION combine(a:IntegerType,b:IntegerType) a + b ENDFUNCTION
+combine(twice(units), twice(3) + 1)</code></pre>
+<div class="output"><strong>Output</strong> <samp>13</samp></div>
+</article>
+</section>
+<section class="group" id="preview-fields"><h2>Field aggregations preview</h2>
+<p>Requires <a href="https://github.com/dvare/dvare-framework/pull/101">framework PR #101</a>. Run these examples with <a href="examples/AggregationExamples.java">AggregationExamples.java</a>.</p>
+<p>Use the sales batch from the <a href="#aggregation-preview">aggregation preview</a>. Named tuples use field names. Pairs use left and right. Triples also have middle. Direct Pair and Triple constructors accept a unique source column name.</p>
+<article id="preview-sum-by" data-version="preview">
+<h3><a href="#preview-sum-by">Total a column <code>sumBy</code></a> <b>Batch</b></h3>
+<p>The units field is the right column of this pair.</p>
+<div class="example-input"><strong>Input</strong> <code>units = [1, 2, 3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>Pair(category,units) -&gt; sumBy(units)</code></pre>
+<div class="output"><strong>Output</strong> <samp>6</samp></div>
+</article>
+<article id="preview-mean-by" data-version="preview">
+<h3><a href="#preview-mean-by">Average a column <code>meanBy</code></a> <b>Batch</b></h3>
+<p>Integer means truncate fractions. Decimal means use DECIMAL128.</p>
+<div class="example-input"><strong>Input</strong> <code>units = [1, 2, 3]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>Triple(category,units,price) -&gt; meanBy(middle)</code></pre>
+<div class="output"><strong>Output</strong> <samp>2</samp></div>
+</article>
+<article id="preview-max-by" data-version="preview">
+<h3><a href="#preview-max-by">Read the highest-priced row <code>maxBy</code></a> <b>Batch</b></h3>
+<p>The maximum returns the complete row. Read its category with get.</p>
+<div class="example-input"><strong>Input</strong> <code>(category, price) = [(Books,10.00), (Games,null), (Books,20.00)]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>TupleList(category,price) -&gt; maxBy(price) -&gt; get('category')</code></pre>
+<div class="output"><strong>Output</strong> <samp>'Books'</samp></div>
+</article>
+<article id="preview-min-by" data-version="preview">
+<h3><a href="#preview-min-by">Read the smallest order <code>minBy</code></a> <b>Batch</b></h3>
+<p>Both extremes skip missing comparison values, choose the first tied row and return null if no row qualifies.</p>
+<div class="example-input"><strong>Input</strong> <code>(category, units) = [(Books,1), (Games,2), (Books,3)]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>Pair(category,units) -&gt; minBy(right) -&gt; getLeft()</code></pre>
+<div class="output"><strong>Output</strong> <samp>'Books'</samp></div>
+</article>
+<article id="preview-distinct-by" data-version="preview">
+<h3><a href="#preview-distinct-by">Keep one row per category <code>distinctBy</code></a> <b>Batch</b></h3>
+<p>The first Books row contributes 1. The later Books row is skipped.</p>
+<div class="example-input"><strong>Input</strong> <code>(category, units) = [(Books,1), (Games,2), (Books,3)]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>TupleList(category,units) -&gt; distinctBy(category) -&gt; select(units)</code></pre>
+<div class="output"><strong>Output</strong> <samp>[1, 2]</samp></div>
+</article>
+<article id="preview-count-by" data-version="preview">
+<h3><a href="#preview-count-by">Count each category <code>countBy</code></a> <b>Batch</b></h3>
+<p>Each group is a tuple with key and count. The first key is Books, followed by Games.</p>
+<div class="example-input"><strong>Input</strong> <code>category = [Books, Games, Books]</code></div>
+<div class="example-label">Rule</div>
+<pre><code>TupleList(category,units) -&gt; countBy(category) -&gt; select(count)</code></pre>
+<div class="output"><strong>Output</strong> <samp>[2, 1]</samp></div>
+</article>
+</section>
+<section class="group" id="preview-ranges"><h2>Integer ranges preview</h2>
+<p>Requires <a href="https://github.com/dvare/dvare-framework/pull/102">framework PR #102</a>. Run these examples with <a href="examples/LanguageExamples.java">LanguageExamples.java</a>.</p>
+<p>Both bounds are included. Use integer literals or fields. Ranges are limited to one million items.</p>
+<article id="preview-range" data-version="preview">
+<h3><a href="#preview-range">Build a list <code>..</code></a></h3>
+<p>The upper bound comes from the current order.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
+<div class="example-label">Rule</div>
+<pre><code>1..units</code></pre>
+<div class="output"><strong>Output</strong> <samp>[1, 2, 3]</samp></div>
+</article>
+<article id="preview-descending-range" data-version="preview">
+<h3><a href="#preview-descending-range">Count down <code>..</code></a></h3>
+<p>A higher starting value counts down by one.</p>
+<div class="example-input"><strong>Input</strong> <code>start = 3, end = 1</code></div>
+<div class="example-label">Rule</div>
+<pre><code>3..1</code></pre>
+<div class="output"><strong>Output</strong> <samp>[3, 2, 1]</samp></div>
+</article>
+<article id="preview-range-sum" data-version="preview">
+<h3><a href="#preview-range-sum">Sum a range <code>sum</code></a></h3>
+<p>The resulting list supports the existing list operations.</p>
+<div class="example-input"><strong>Input</strong> <code>1 through 100</code></div>
+<div class="example-label">Rule</div>
+<pre><code>(1..100) -&gt; sum()</code></pre>
+<div class="output"><strong>Output</strong> <samp>5050</samp></div>
+</article>
+<article id="preview-range-in" data-version="preview">
+<h3><a href="#preview-range-in">Check membership <code>IN</code></a></h3>
+<p>The last endpoint belongs to the range.</p>
+<div class="example-input"><strong>Input</strong> <code>units = 3</code></div>
+<div class="example-label">Rule</div>
+<pre><code>units IN 1..3</code></pre>
+<div class="output"><strong>Output</strong> <samp>true</samp></div>
 </article>
 </section>
 <footer>Dvare Framework · <a href="https://github.com/dvare/dvare.github.io/issues">Report a documentation issue</a></footer>

@@ -19,7 +19,17 @@ java -cp "$out:$CP" Order "units -> sum()" batch
 java -cp "$out:$CP" CheckExamples
 ```
 
-Use `CheckExamples 4.1` with the upcoming 4.1 framework build to include the aggregation preview.
+The checker supports three sets of examples.
+
+| Command | Required framework | Examples |
+| --- | --- | ---: |
+| `CheckExamples` | 4.0 | 109 |
+| `CheckExamples 4.1` | 4.1 with aggregations | 118 |
+| `CheckExamples preview` | 4.1 with framework PRs #94–98 and #100–104 | 160 |
+
+[LanguageExamples.java](examples/LanguageExamples.java) uses an order with three units, code A12 and a customer whose address is missing. With the preview classes on the classpath, run a single example with `java -cp "$out:$CP" LanguageExamples "def total := units * 10; total"`. It prints `30`.
+
+With the combined preview build, run `java -cp "$out:$CP" examples/preview/InspectRule.java` to verify the inspection and parser diagnostic examples separately.
 
 The checker reads the first code block and the sample result in each reference article. Run it only on trusted changes since expressions can invoke Java methods.
 
