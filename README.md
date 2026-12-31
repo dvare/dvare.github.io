@@ -4,7 +4,7 @@ GitHub Pages serves the repository root. Run `python3 -m http.server 8000` here 
 
 - Edit the guide and reference in `index.html`. Preserve fragment IDs for shared links.
 - Each operation article contains an input, a rule, an expected result and a **Batch** label when needed. Start with [FirstRule.java](examples/FirstRule.java) for explicit variable types. [Order.java](examples/Order.java) maps a class for single and batch examples. Only the function example uses [OrderFunctions.java](examples/OrderFunctions.java).
-- The reference follows [Dvare Framework 4.0](https://central.sonatype.com/artifact/org.dvare/dvare-framework/4.0). Update the example count when adding operations.
+- Examples for an upcoming version are marked in the reference. The main reference follows [Dvare Framework 4.0](https://central.sonatype.com/artifact/org.dvare/dvare-framework/4.0). Update the example count when adding operations.
 
 ## Verify the examples
 
@@ -18,6 +18,8 @@ java -cp "$out:$CP" OrderFunctions
 java -cp "$out:$CP" Order "units -> sum()" batch
 java -cp "$out:$CP" CheckExamples
 ```
+
+Use `CheckExamples 4.1` with the upcoming 4.1 framework build to include the aggregation preview.
 
 The checker reads the first code block and the sample result in each reference article. Run it only on trusted changes since expressions can invoke Java methods.
 

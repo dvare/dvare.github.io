@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 
 /** Check the actual snippets rendered in index.html against the sample model. */
 public class CheckExamples {
-    private static final Pattern ARTICLE = Pattern.compile("<article id=\"([^\"]+)\">(.*?)</article>", Pattern.DOTALL);
+    private static final Pattern ARTICLE = Pattern.compile("<article id=\"([^\"]+)\"( data-version=\"4\\.1\")?>(.*?)</article>", Pattern.DOTALL);
 
     private static String text(String html, String tag) {
         int start = html.indexOf("<" + tag + ">");
@@ -19,30 +19,40 @@ public class CheckExamples {
     }
 
     public static void main(String[] args) throws Exception {
+        boolean includeUpcoming = args.length == 1 && "4.1".equals(args[0]);
         Matcher articles = ARTICLE.matcher(Files.readString(Path.of("index.html")));
         int checked = 0;
         while (articles.find()) {
             String id = articles.group(1);
-            String article = articles.group(2);
+            boolean upcoming = articles.group(2) != null;
+            String article = articles.group(3);
             if (!article.contains("class=\"example-input\"><strong>Input</strong>")
                     || !article.contains("class=\"output\"><strong>Output</strong>")) {
                 throw new AssertionError(id + " needs a visible input and output");
+            }
+            if (upcoming && !includeUpcoming) {
+                continue;
             }
             String expression = text(article.substring(article.indexOf("<pre>")), "code");
             String expected = text(article, "samp");
             if (expected.equals("Current date")) {
                 expected = LocalDate.now().toString();
             }
-            Object result = id.equals("function")
-                    ? OrderFunctions.run(expression)
-                    : Order.run(expression, article.contains(">Batch<"));
+            Object result;
+            if (upcoming) {
+                result = AggregationExamples.run(expression);
+            } else if (id.equals("function")) {
+                result = OrderFunctions.run(expression);
+            } else {
+                result = Order.run(expression, article.contains(">Batch<"));
+            }
             String actual = result instanceof String ? "'" + result + "'" : String.valueOf(result);
             if (!expected.equals(actual)) {
                 throw new AssertionError(id + " expected " + expected + " but got " + actual);
             }
             checked++;
         }
-        if (checked != 109) {
+        if (checked != (includeUpcoming ? 118 : 109)) {
             throw new AssertionError("Unexpected example count " + checked);
         }
         System.out.println(checked + " examples passed");
