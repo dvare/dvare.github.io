@@ -19,7 +19,6 @@ public class CheckExamples {
     }
 
     public static void main(String[] args) throws Exception {
-        boolean release = args.length == 1 && "release".equals(args[0]);
         Matcher articles = ARTICLE.matcher(Files.readString(Path.of("index.html")));
         int checked = 0;
         while (articles.find()) {
@@ -28,9 +27,6 @@ public class CheckExamples {
             if (!article.contains("class=\"example-input\"><strong>Input</strong>")
                     || !article.contains("class=\"output\"><strong>Output</strong>")) {
                 throw new AssertionError(id + " needs a visible input and output");
-            }
-            if (release && article.contains("Source build")) {
-                continue;
             }
             String expression = text(article.substring(article.indexOf("<pre>")), "code");
             String expected = text(article, "samp");
@@ -46,7 +42,7 @@ public class CheckExamples {
             }
             checked++;
         }
-        if (checked != (release ? 80 : 104)) {
+        if (checked != 109) {
             throw new AssertionError("Unexpected example count " + checked);
         }
         System.out.println(checked + " examples passed");
